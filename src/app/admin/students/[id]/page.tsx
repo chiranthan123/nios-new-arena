@@ -8,6 +8,7 @@ import { DataService } from "@/lib/data-service";
 import { Student, Subject, Attendance } from "@/lib/types/database";
 import { formatDate, calculateAge } from "@/lib/utils";
 import Link from "next/link";
+import { AccountActivationCard } from "@/components/admin/AccountActivationCard";
 import {
   ArrowLeft,
   User,
@@ -198,6 +199,20 @@ function StudentProfileContent() {
             </div>
           </div>
         </div>
+
+        <AccountActivationCard
+          type="student"
+          recordId={student.id}
+          uniqueCode={student.student_id}
+          email={student.email}
+          phone={student.phone}
+          isActivated={Boolean(student.profile_id)}
+          onResetComplete={async () => {
+            const refreshed = await DataService.getStudentById(student.id);
+            if (refreshed) setStudent(refreshed);
+            setSuccessMessage("Portal activation reset. Student can re-activate using their ID.");
+          }}
+        />
 
         {successMessage && (
           <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">

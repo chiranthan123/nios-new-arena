@@ -68,6 +68,11 @@ interface AuthContextType {
     role?: UserRole,
     fullName?: string
   ) => Promise<{ success: boolean; error?: string; autoConfirmed?: boolean; role?: UserRole }>;
+  activateWithId: (
+    code: string,
+    contactMedium: string,
+    password: string
+  ) => Promise<{ success: boolean; error?: string; autoConfirmed?: boolean; email?: string; role?: UserRole }>;
   switchDemoRole: (roleOption: DemoUserOption) => Promise<void>;
   signOut: () => Promise<void>;
   requestPasswordReset: (email: string) => Promise<{ success: boolean; error?: string }>;
@@ -427,6 +432,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const activateWithId = async (
+    code: string,
+    contactMedium: string,
+    password: string
+  ): Promise<{
+    success: boolean;
+    error?: string;
+    autoConfirmed?: boolean;
+    email?: string;
+    role?: UserRole;
+  }> => {
+    try {
+      const verification = await DataService.verifyEnrollment(code, contactMedium);
+
+      if (!verification.matched || !verification.email || !verification.role) {
+        return {
+          success: false,
+          error:
+            "Credentials do not match institution records. Please verify your ID and registered email or phone.",
+        };
+      }
+
+      if (verification.already_activated) {
+        return {
+          success: false,
+          error:
+            "This account has already been activated. Please sign in with your password or use 'Forgot password'.",
+        };
+      }
+
+      const res = await signUp(
+        verification.email,
+        password,
+        verification.role,
+        verification.full_name
+      );
+
+      if (!res.success) {
+        return { success: false, error: res.error };
+      }
+
+      return {
+        success: true,
+        autoConfirmed: res.autoConfirmed,
+        email: verification.email,
+        role: verification.role,
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        error: err.message || "An unexpected error occurred while verifying your enrollment.",
+      };
+    }
+  };
+
   const switchDemoRole = async (roleOption: DemoUserOption) => {
     localStorage.setItem("literatrack_active_user", JSON.stringify(roleOption));
     if (typeof document !== "undefined") {
@@ -509,6 +569,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setDemoMode: handleDemoModeChange,
         signIn,
         signUp,
+        activateWithId,
         switchDemoRole,
         signOut,
         requestPasswordReset,

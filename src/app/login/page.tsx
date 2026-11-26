@@ -14,15 +14,18 @@ import {
   KeyRound,
   ArrowLeft,
   Info,
+  Hash,
 } from "lucide-react";
 
 export default function LoginPage() {
-  const { signIn, signUp, requestPasswordReset } = useAuth();
+  const { signIn, signUp, activateWithId, requestPasswordReset } = useAuth();
 
   const [mode, setMode] = useState<"login" | "activate" | "forgot">("login");
+  const [uniqueId, setUniqueId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isAdminActivation, setIsAdminActivation] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -50,17 +53,21 @@ export default function LoginPage() {
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    if (!email) {
-      setErrorMessage("Please enter your registered email address.");
+    if (!isAdminActivation && !uniqueId.trim()) {
+      setErrorMessage("Please enter your Student ID or Teacher ID.");
       return;
     }
 
-    if (!password) {
-      setErrorMessage("Please choose a secure password.");
+    if (!email.trim()) {
+      setErrorMessage(
+        isAdminActivation
+          ? "Please enter your email address."
+          : "Please enter your registered email or phone number."
+      );
       return;
     }
 
-    if (password.length < 6) {
+    if (!password || password.length < 6) {
       setErrorMessage("Password must be at least 6 characters.");
       return;
     }
@@ -73,20 +80,22 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await signUp(email, password);
+      const res = isAdminActivation
+        ? await signUp(email, password, "admin")
+        : await activateWithId(uniqueId, email, password);
 
       if (res.success) {
         if (res.autoConfirmed) {
-          setSuccessMessage("Account activated successfully! Redirecting to your dashboard...");
+          setSuccessMessage("Account verified and activated! Redirecting to your portal...");
         } else {
           setSuccessMessage(
-            "Account created! Supabase has dispatched a verification link to your email. (Tip: check your Spam folder, or disable 'Confirm email' in Supabase Dashboard > Auth > Providers > Email for instant password login without email delays)."
+            "Account created! A verification email has been sent to your registered inbox. (Check Spam, or disable 'Confirm email' in Supabase Dashboard > Auth > Providers > Email for instant login)."
           );
         }
       } else {
         if (res.error?.toLowerCase().includes("already registered")) {
           setErrorMessage(
-            "This email is already registered. Please sign in with your password, or use 'Forgot password' below to reset it."
+            "This account is already registered. Please sign in with your password, or use 'Forgot password' to reset it."
           );
         } else {
           setErrorMessage(res.error || "Failed to activate account.");
@@ -292,69 +301,110 @@ export default function LoginPage() {
           {mode === "activate" && (
             <form onSubmit={handleAccountActivation} className="space-y-4">
               <div className="p-3 bg-purple-950/30 border border-purple-800/40 rounded-xl text-xs text-purple-200">
-                <p className="font-semibold mb-1 flex items-center gap-1.5 text-purple-300">
-                  <KeyRound className="w-3.5 h-3.5" />
-                  Account Activation
-                </p>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-semibold flex items-center gap-1.5 text-purple-300">
+                    <KeyRound className="w-3.5 h-3.5" />
+                    First-Time Activation
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAdminActivation(!isAdminActivation);
+                      setErrorMessage(null);
+                    }}
+                    className="text-[10px] text-purple-400 hover:text-purple-200 underline transition"
+                  >
+                    {isAdminActivation ? "Use Student / Teacher ID" : "Admin setup?"}
+                  </button>
+                </div>
                 <p className="text-purple-300/80 text-[11px] leading-relaxed">
-                  Enter your registered email and choose a password to activate your access. Your enrolled role will be linked automatically.
+                  {isAdminActivation
+                    ? "Enter your email and choose a password to register an administrator account."
+                    : "Verify your identity using your assigned Unique ID and registered email or phone, then set your password."}
                 </p>
               </div>
 
+              {!isAdminActivation && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Student / Teacher ID
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                      <Hash className="h-4 w-4" />
+                    </div>
+                    <input
+                      type="text"
+                      required={!isAdminActivation}
+                      value={uniqueId}
+                      onChange={(e) => setUniqueId(e.target.value)}
+                      placeholder="e.g. STU-2026-0001"
+                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 uppercase transition"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Registered Email
+                  {isAdminActivation ? "Email Address" : "Registered Email or Phone"}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                     <Mail className="h-4 w-4" />
                   </div>
                   <input
-                    type="email"
+                    type={isAdminActivation ? "email" : "text"}
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@student.literatrack.demo"
+                    placeholder={
+                      isAdminActivation
+                        ? "admin@literatrack.demo"
+                        : "name@example.com or +91 9876543210"
+                    }
                     className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 transition"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Create Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <Lock className="h-4 w-4" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Create Password
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                      <Lock className="h-4 w-4" />
+                    </div>
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Min 6 chars"
+                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 transition"
+                    />
                   </div>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 transition"
-                  />
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <Lock className="h-4 w-4" />
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Confirm Password
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                      <Lock className="h-4 w-4" />
+                    </div>
+                    <input
+                      type="password"
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Repeat"
+                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 transition"
+                    />
                   </div>
-                  <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Repeat your password"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 transition"
-                  />
                 </div>
               </div>
 
@@ -363,7 +413,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-semibold text-xs rounded-xl shadow-lg shadow-purple-600/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                {loading ? "Activating account..." : "Activate & Sign In"}
+                {loading ? "Verifying & activating..." : "Verify & Activate Account"}
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
 
@@ -377,7 +427,8 @@ export default function LoginPage() {
                   }}
                   className="text-[11px] text-slate-400 hover:text-slate-200 transition"
                 >
-                  Already activated and forgot your password? <span className="text-purple-400 font-semibold">Reset it here</span>
+                  Already activated and forgot your password?{" "}
+                  <span className="text-purple-400 font-semibold">Reset it here</span>
                 </button>
               </div>
             </form>
@@ -392,7 +443,7 @@ export default function LoginPage() {
                   Password Recovery
                 </p>
                 <p className="text-indigo-300/80 text-[11px] leading-relaxed">
-                  Enter your registered email to receive a password reset link. Note: Supabase only dispatches reset emails to accounts that have already been created in the database.
+                  Enter your registered email to receive a password reset link. If you don&apos;t have access to email, ask your Administrator to reset your activation access.
                 </p>
               </div>
 

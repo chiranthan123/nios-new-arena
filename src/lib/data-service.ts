@@ -808,6 +808,124 @@ export class DataService {
     };
   }
 
+  // --- ENROLLMENT VERIFICATION & ACTIVATION ---
+  static async verifyEnrollment(
+    code: string,
+    contact: string
+  ): Promise<{
+    matched: boolean;
+    role?: "student" | "teacher";
+    record_id?: string;
+    code?: string;
+    full_name?: string;
+    email?: string;
+    already_activated?: boolean;
+  }> {
+    const cleanCode = code.trim().toUpperCase();
+    const cleanContact = contact.trim().toLowerCase();
+    const digitsOnly = contact.replace(/\D/g, "");
+
+    if (!cleanCode || !cleanContact) {
+      return { matched: false };
+    }
+
+    // 1. Try Supabase RPC (works even when RLS blocks direct anon SELECT)
+    const supabase = createClient();
+    try {
+      const { data, error } = await supabase.rpc("verify_enrollment", {
+        p_code: cleanCode,
+        p_contact: contact.trim(),
+      });
+      if (!error && data && data.matched) {
+        return data;
+      }
+    } catch {
+      // Fallback to local/demo store if RPC not deployed yet
+    }
+
+    // 2. Local / Demo Store fallback
+    const [students, teachers] = await Promise.all([
+      this.getStudents(true),
+      this.getTeachers(true),
+    ]);
+
+    const matchesContact = (email: string, phone?: string | null) => {
+      if (email.trim().toLowerCase() === cleanContact) return true;
+      if (digitsOnly.length >= 7 && phone) {
+        const storedDigits = phone.replace(/\D/g, "");
+        if (storedDigits.endsWith(digitsOnly) || digitsOnly.endsWith(storedDigits)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const matchedStudent = students.find(
+      (s) => s.student_id.trim().toUpperCase() === cleanCode && matchesContact(s.email, s.phone)
+    );
+    if (matchedStudent) {
+      return {
+        matched: true,
+        role: "student",
+        record_id: matchedStudent.id,
+        code: matchedStudent.student_id,
+        full_name: matchedStudent.full_name,
+        email: matchedStudent.email,
+        already_activated: Boolean(matchedStudent.profile_id),
+      };
+    }
+
+    const matchedTeacher = teachers.find(
+      (t) => t.teacher_id.trim().toUpperCase() === cleanCode && matchesContact(t.email, t.phone)
+    );
+    if (matchedTeacher) {
+      return {
+        matched: true,
+        role: "teacher",
+        record_id: matchedTeacher.id,
+        code: matchedTeacher.teacher_id,
+        full_name: matchedTeacher.full_name,
+        email: matchedTeacher.email,
+        already_activated: Boolean(matchedTeacher.profile_id),
+      };
+    }
+
+    return { matched: false };
+  }
+
+  static async resetAccountActivation(
+    type: "student" | "teacher",
+    recordId: string
+  ): Promise<boolean> {
+    const supabase = createClient();
+    const table = type === "student" ? "students" : "teachers";
+    try {
+      const { error } = await supabase
+        .from(table)
+        .update({ profile_id: null })
+        .eq("id", recordId);
+      if (!error) return true;
+    } catch {
+      // ignore
+    }
+
+    // Update localStorage custom records if present
+    if (this.isBrowser()) {
+      const key = type === "student" ? STORAGE_KEYS.CUSTOM_STUDENTS : STORAGE_KEYS.CUSTOM_TEACHERS;
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        try {
+          const list = JSON.parse(stored);
+          const updated = list.map((item: any) =>
+            item.id === recordId ? { ...item, profile_id: null } : item
+          );
+          localStorage.setItem(key, JSON.stringify(updated));
+        } catch {}
+      }
+    }
+    return true;
+  }
+
   // --- ACTIVITY LOGS ---
   static async getActivityLogs(includeDemo?: boolean): Promise<SystemActivityLog[]> {
     const isDemo = includeDemo ?? this.getDemoMode();
