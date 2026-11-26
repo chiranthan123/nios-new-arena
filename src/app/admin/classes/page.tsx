@@ -111,9 +111,10 @@ export default function AdminClassesPage() {
           </div>
         </div>
 
-        {/* Classes Table */}
+        {/* Classes Table & Mobile Cards */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Desktop & Tablet Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
@@ -203,6 +204,55 @@ export default function AdminClassesPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {loading ? (
+              <div className="p-6 text-center text-xs text-slate-400">Loading class sessions...</div>
+            ) : filtered.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">No matching classes found.</div>
+            ) : (
+              filtered.map((c) => (
+                <div key={c.id} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                        {c.title || "Class Session"}
+                        {c.is_demo && (
+                          <span className="text-[10px] bg-amber-100 text-amber-800 px-1 rounded font-normal">
+                            Demo
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-mono text-purple-700 text-[11px]">{c.session_code}</div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize shrink-0 ${
+                        c.attendance_status === "completed"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border-amber-200"
+                      }`}
+                    >
+                      {c.attendance_status === "completed" ? "Logged" : "Pending"}
+                    </span>
+                  </div>
+
+                  <div className="text-xs text-slate-600">
+                    <span className="font-semibold text-slate-800">{c.subject?.name}</span>
+                    <span className="mx-1">•</span>
+                    <span>{c.education_level}</span>
+                  </div>
+
+                  <p className="text-[11px] text-slate-500 line-clamp-2">{c.topics_covered}</p>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
+                    <span>Teacher: {c.teacher?.full_name || "Faculty"}</span>
+                    <span className="font-mono text-[11px]">{formatDate(c.class_date)}</span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

@@ -23,7 +23,7 @@ export function AppShell({ children }: AppShellProps) {
           <Suspense fallback={<header className="h-14 bg-white border-b border-slate-200" />}>
             <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
           </Suspense>
-          <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+          <main className="flex-1 p-3.5 sm:p-5 md:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden">{children}</main>
         </div>
       </div>
     </div>

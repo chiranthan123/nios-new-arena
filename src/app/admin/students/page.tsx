@@ -142,9 +142,10 @@ export default function AdminStudentsListPage() {
           </div>
         </div>
 
-        {/* Students Table */}
+        {/* Students Table & Mobile Cards */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Desktop & Tablet Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
@@ -262,6 +263,83 @@ export default function AdminStudentsListPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {loading ? (
+              <div className="p-6 text-center text-xs text-slate-400">Loading student records...</div>
+            ) : filteredStudents.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">No matching students found.</div>
+            ) : (
+              filteredStudents.map((s) => (
+                <div key={s.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                        {s.full_name}
+                        {s.is_demo && (
+                          <span className="text-[10px] bg-amber-100 text-amber-800 px-1 rounded font-normal">
+                            Demo
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] font-mono text-purple-700">{s.student_id}</div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${
+                        s.admission_status === "active"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-rose-50 text-rose-700 border-rose-200"
+                      }`}
+                    >
+                      {s.admission_status}
+                    </span>
+                  </div>
+
+                  <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-medium text-slate-800">{s.education_level}</span>
+                    <span>•</span>
+                    <span>Age: {s.age} yrs</span>
+                    <span>•</span>
+                    <span className="truncate max-w-[150px]">{s.email}</span>
+                  </div>
+
+                  {s.subjects && s.subjects.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      {s.subjects.map((sub) => (
+                        <span
+                          key={sub.id}
+                          className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-mono border border-slate-200"
+                        >
+                          {sub.code}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <span className="text-[11px] text-slate-400">
+                      Admitted: {formatDate(s.admission_date)}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleToggleStatus(s)}
+                        className="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+                      >
+                        {s.admission_status === "active" ? "Deactivate" : "Activate"}
+                      </button>
+                      <Link
+                        href={`/admin/students/${s.id}`}
+                        className="px-3 py-1 text-[11px] font-bold rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition"
+                      >
+                        View Profile
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

@@ -100,9 +100,10 @@ export default function AdminTeachersListPage() {
           </div>
         </div>
 
-        {/* Teachers Table */}
+        {/* Teachers Table & Mobile Cards */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Desktop & Tablet Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
@@ -224,6 +225,80 @@ export default function AdminTeachersListPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {loading ? (
+              <div className="p-6 text-center text-xs text-slate-400">Loading teachers...</div>
+            ) : filteredTeachers.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">No matching teachers found.</div>
+            ) : (
+              filteredTeachers.map((t) => (
+                <div key={t.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                        {t.full_name}
+                        {t.is_demo && (
+                          <span className="text-[10px] bg-amber-100 text-amber-800 px-1 rounded font-normal">
+                            Demo
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] font-mono text-purple-700">{t.teacher_id}</div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${
+                        t.status === "active"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-rose-50 text-rose-700 border-rose-200"
+                      }`}
+                    >
+                      {t.status}
+                    </span>
+                  </div>
+
+                  <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-medium text-slate-800 truncate max-w-[160px]">{t.email}</span>
+                    {t.phone && <span>• {t.phone}</span>}
+                  </div>
+
+                  {t.subjects && t.subjects.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {t.subjects.map((sub) => (
+                        <span
+                          key={sub.id}
+                          className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 text-[10px] font-semibold border border-blue-200"
+                        >
+                          {sub.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <span className="text-[11px] text-slate-400">
+                      Joined: {formatDate(t.date_of_joining)}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleToggleStatus(t)}
+                        className="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+                      >
+                        {t.status === "active" ? "Deactivate" : "Activate"}
+                      </button>
+                      <Link
+                        href={`/admin/teachers/${t.id}`}
+                        className="px-3 py-1 text-[11px] font-bold rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition"
+                      >
+                        Edit
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

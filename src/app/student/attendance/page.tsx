@@ -164,8 +164,8 @@ export default function StudentMyAttendancePage() {
           </div>
         </div>
 
-        {/* Subject-Wise Attendance Breakdown Table */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+        {/* Subject-Wise Attendance Breakdown Table & Mobile Cards */}
+        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-xs">
           <div className="mb-4">
             <h3 className="font-bold text-slate-900 text-sm">Subject-Wise Attendance Breakdown</h3>
             <p className="text-xs text-slate-500">
@@ -173,7 +173,8 @@ export default function StudentMyAttendancePage() {
             </p>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Desktop & Tablet Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase text-[11px]">
                 <tr>
@@ -216,16 +217,59 @@ export default function StudentMyAttendancePage() {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile Cards (< 768px) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {subjectBreakdown.map((row) => (
+              <div key={row.subject.id} className="py-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-bold text-slate-900 text-sm">{row.subject.name}</div>
+                    <div className="font-mono text-purple-700 text-[10px]">{row.subject.code}</div>
+                  </div>
+                  <span
+                    className={`inline-block px-2.5 py-0.5 rounded-full font-bold text-xs ${
+                      row.percentage >= 75
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-rose-100 text-rose-800"
+                    }`}
+                  >
+                    {row.percentage}%
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-4 gap-1.5 bg-slate-50 p-2.5 rounded-xl text-center text-xs">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Held</span>
+                    <span className="font-bold text-slate-800">{row.total}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-emerald-600 block">Present</span>
+                    <span className="font-bold text-emerald-700">{row.present}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-amber-600 block">Late</span>
+                    <span className="font-bold text-amber-700">{row.late}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-rose-600 block">Absent</span>
+                    <span className="font-bold text-rose-700">{row.absent}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Detailed Attendance Session Log */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+        {/* Detailed Attendance Session Log Table & Mobile Cards */}
+        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-xs">
           <div className="mb-4">
             <h3 className="font-bold text-slate-900 text-sm">Individual Session Log</h3>
             <p className="text-xs text-slate-500">Every recorded session marked for your account</p>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Desktop & Tablet Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase text-[11px]">
                 <tr>
@@ -284,6 +328,48 @@ export default function StudentMyAttendancePage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {stats?.records && stats.records.length > 0 ? (
+              stats.records.map((r: Attendance) => {
+                const cls = classes.find((c) => c.id === r.class_session_id);
+                const sub = subjects.find((s) => s.id === r.subject_id);
+                return (
+                  <div key={r.id} className="py-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-semibold text-slate-900 text-xs">
+                        {sub?.name || cls?.subject?.name || "Subject"}
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          r.status === "present"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : r.status === "late"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-rose-100 text-rose-800"
+                        }`}
+                      >
+                        {r.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <span>{formatDate(cls?.class_date || r.submitted_at)}</span>
+                      <span className="font-mono text-purple-700">{cls?.session_code}</span>
+                      {r.status === "late" && (
+                        <span className="text-amber-700 font-medium">Delay: {r.late_duration_minutes}m</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="py-8 text-center text-xs text-slate-400">
+                No attendance records found.
+              </div>
+            )}
           </div>
         </div>
       </div>

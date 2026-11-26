@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth, DEMO_USERS } from "@/context/AuthContext";
 import {
   LayoutDashboard,
   Users,
@@ -29,7 +29,7 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { currentRole, profile, signOut, demoMode } = useAuth();
+  const { currentRole, profile, signOut, demoMode, switchDemoRole } = useAuth();
 
   const adminNav = [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -114,7 +114,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
-        {/* Current user badge */}
+        {/* Current user badge & Mobile Quick Switcher */}
         <div className="px-4 py-3 bg-slate-800/60 border-b border-slate-800">
           <div className="flex items-center justify-between mb-1">
             <span
@@ -133,6 +133,55 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             {profile?.full_name || "Signed In"}
           </p>
           <p className="text-[11px] text-slate-400 truncate">{profile?.email}</p>
+
+          {/* Quick role selector for small screens */}
+          <div className="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between lg:hidden">
+            <span className="text-[11px] text-slate-400">Switch View:</span>
+            <div className="flex gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  switchDemoRole(DEMO_USERS[0]);
+                  onClose();
+                }}
+                className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                  currentRole === "admin"
+                    ? "bg-purple-600 text-white"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  switchDemoRole(DEMO_USERS[1]);
+                  onClose();
+                }}
+                className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                  currentRole === "teacher"
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                Teacher
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  switchDemoRole(DEMO_USERS[3]);
+                  onClose();
+                }}
+                className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                  currentRole === "student"
+                    ? "bg-emerald-600 text-white"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                Student
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Nav Links */}
