@@ -62,6 +62,12 @@ interface AuthContextType {
   demoMode: boolean;
   setDemoMode: (enabled: boolean) => void;
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  signUp: (
+    email: string,
+    password: string,
+    role?: UserRole,
+    fullName?: string
+  ) => Promise<{ success: boolean; error?: string; autoConfirmed?: boolean; role?: UserRole }>;
   switchDemoRole: (roleOption: DemoUserOption) => Promise<void>;
   signOut: () => Promise<void>;
   requestPasswordReset: (email: string) => Promise<{ success: boolean; error?: string }>;
@@ -248,11 +254,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(data.user);
 
       // fetch profile
-      const { data: prof } = await supabase
+      let { data: prof } = await supabase
         .from("profiles")
         .select("*")
         .eq("id", data.user.id)
         .single();
+
+      // If profile record does not exist yet in profiles table, create it
+      if (!prof) {
+        const userRole = (data.user.user_metadata?.role as UserRole) || "admin";
+        const userName = data.user.user_metadata?.full_name || email.split("@")[0];
+        try {
+          const { data: newProf } = await supabase
+            .from("profiles")
+            .upsert(
+              {
+                id: data.user.id,
+                email: email.toLowerCase(),
+                role: userRole,
+                full_name: userName,
+                status: "active",
+                is_demo: false,
+              },
+              { onConflict: "id" }
+            )
+            .select()
+            .single();
+          if (newProf) prof = newProf;
+        } catch (insertErr) {
+          console.warn("Could not upsert profile on login:", insertErr);
+        }
+      }
 
       const userRole = prof?.role || (data.user.user_metadata?.role as UserRole) || "admin";
       if (typeof document !== "undefined") {
@@ -273,6 +305,125 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { success: true };
     } catch (err: any) {
       return { success: false, error: err.message || "An unexpected login error occurred" };
+    }
+  };
+
+  const signUp = async (
+    email: string,
+    password: string,
+    role?: UserRole,
+    fullName?: string
+  ): Promise<{ success: boolean; error?: string; autoConfirmed?: boolean; role?: UserRole }> => {
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+
+      // Detect role and name if this email matches an enrolled student or teacher
+      let detectedRole: UserRole = role || "admin";
+      let detectedName: string = fullName || normalizedEmail.split("@")[0];
+
+      try {
+        const { data: matchedStudent } = await supabase
+          .from("students")
+          .select("id, full_name")
+          .ilike("email", normalizedEmail)
+          .maybeSingle();
+
+        if (matchedStudent) {
+          detectedRole = "student";
+          detectedName = matchedStudent.full_name || detectedName;
+        } else {
+          const { data: matchedTeacher } = await supabase
+            .from("teachers")
+            .select("id, full_name")
+            .ilike("email", normalizedEmail)
+            .maybeSingle();
+
+          if (matchedTeacher) {
+            detectedRole = "teacher";
+            detectedName = matchedTeacher.full_name || detectedName;
+          }
+        }
+      } catch (matchErr) {
+        console.warn("Notice: could not query student/teacher match:", matchErr);
+      }
+
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const { data, error } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          data: {
+            role: detectedRole,
+            full_name: detectedName,
+          },
+          emailRedirectTo: `${origin}/auth/callback?next=/${detectedRole}`,
+        },
+      });
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      if (data.user) {
+        try {
+          await supabase.from("profiles").upsert(
+            {
+              id: data.user.id,
+              email: normalizedEmail,
+              role: detectedRole,
+              full_name: detectedName,
+              status: "active",
+              is_demo: false,
+            },
+            { onConflict: "id" }
+          );
+
+          if (detectedRole === "student") {
+            await supabase
+              .from("students")
+              .update({ profile_id: data.user.id })
+              .ilike("email", normalizedEmail);
+          } else if (detectedRole === "teacher") {
+            await supabase
+              .from("teachers")
+              .update({ profile_id: data.user.id })
+              .ilike("email", normalizedEmail);
+          }
+        } catch (dbErr) {
+          console.warn("Could not sync profile table on signup:", dbErr);
+        }
+
+        // If auto-confirmed session is returned (e.g. Email Confirmations disabled in Supabase)
+        if (data.session) {
+          localStorage.removeItem("literatrack_active_user");
+          if (typeof document !== "undefined") {
+            document.cookie = `literatrack_role=${detectedRole}; path=/; max-age=86400; SameSite=Lax`;
+          }
+          setUser(data.user);
+          setProfile({
+            id: data.user.id,
+            email: normalizedEmail,
+            role: detectedRole,
+            full_name: detectedName,
+            status: "active",
+            is_demo: false,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          });
+          setCurrentRole(detectedRole);
+          await loadRoleEntities(detectedRole, normalizedEmail, data.user.id);
+
+          if (detectedRole === "admin") router.push("/admin");
+          else if (detectedRole === "teacher") router.push("/teacher");
+          else if (detectedRole === "student") router.push("/student");
+
+          return { success: true, autoConfirmed: true, role: detectedRole };
+        }
+      }
+
+      return { success: true, autoConfirmed: false, role: detectedRole };
+    } catch (err: any) {
+      return { success: false, error: err.message || "An unexpected error occurred during account activation." };
     }
   };
 
@@ -357,6 +508,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         demoMode,
         setDemoMode: handleDemoModeChange,
         signIn,
+        signUp,
         switchDemoRole,
         signOut,
         requestPasswordReset,
