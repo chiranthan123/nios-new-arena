@@ -1,23 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAuth, DEMO_USERS, DemoUserOption } from "@/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
+import { DevToolbar } from "@/components/layout/DevToolbar";
 import {
   GraduationCap,
   Lock,
   Mail,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
   AlertCircle,
   CheckCircle,
-  HelpCircle,
   KeyRound,
-  UserCheck,
 } from "lucide-react";
 
 export default function LoginPage() {
-  const { signIn, requestPasswordReset, switchDemoRole } = useAuth();
+  const { signIn, requestPasswordReset } = useAuth();
 
   const [mode, setMode] = useState<"login" | "activate">("login");
   const [email, setEmail] = useState("");
@@ -35,10 +33,10 @@ export default function LoginPage() {
     try {
       const res = await signIn(email, password);
       if (!res.success) {
-        setErrorMessage(res.error || "Invalid email or password. Please verify credentials.");
+        setErrorMessage(res.error || "Invalid email or password. Please verify your credentials.");
       }
     } catch {
-      setErrorMessage("Network error connecting to Supabase Auth service.");
+      setErrorMessage("Network error connecting to authentication service.");
     } finally {
       setLoading(false);
     }
@@ -51,7 +49,7 @@ export default function LoginPage() {
     setLoading(true);
 
     if (!email) {
-      setErrorMessage("Please enter your registered institution email address.");
+      setErrorMessage("Please enter your registered email address.");
       setLoading(false);
       return;
     }
@@ -60,7 +58,7 @@ export default function LoginPage() {
       const res = await requestPasswordReset(email);
       if (res.success) {
         setSuccessMessage(
-          "Activation / Recovery link sent! Please check your registered email inbox to verify ownership and set your password."
+          "Activation link sent! Check your email inbox to verify your account and set your password."
         );
       } else {
         setErrorMessage(res.error || "Failed to send activation email.");
@@ -73,73 +71,79 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 text-white shadow-xl shadow-purple-900/40 mb-4">
-          <GraduationCap className="w-8 h-8" />
-        </div>
-        <h2 className="text-3xl font-extrabold text-white tracking-tight">LiteraTrack</h2>
-        <p className="mt-1 text-sm text-indigo-200">
-          Academic Progress & Attendance Portal
-        </p>
-      </div>
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4 relative overflow-hidden">
+      {/* Subtle background glow */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[350px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none" />
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="bg-white py-8 px-6 shadow-2xl rounded-2xl sm:px-10 border border-slate-100">
-          {/* Tab Selector: Login vs Activate */}
-          <div className="flex border-b border-slate-200 mb-6">
+      <div className="w-full max-w-md relative z-10">
+        {/* Brand Header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-900/30 mb-3">
+            <GraduationCap className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-white">LiteraTrack</h1>
+          <p className="text-xs text-slate-400 mt-1">Academic progress & attendance portal</p>
+        </div>
+
+        {/* Auth Card */}
+        <div className="bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+          {/* Segmented Control Tabs */}
+          <div className="flex bg-slate-950/70 p-1 rounded-xl border border-slate-800 mb-6">
             <button
+              type="button"
               onClick={() => {
                 setMode("login");
                 setErrorMessage(null);
                 setSuccessMessage(null);
               }}
-              className={`flex-1 pb-3 text-sm font-semibold border-b-2 text-center transition ${
+              className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${
                 mode === "login"
-                  ? "border-purple-600 text-purple-700"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "bg-purple-600 text-white shadow-sm"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
               Sign In
             </button>
             <button
+              type="button"
               onClick={() => {
                 setMode("activate");
                 setErrorMessage(null);
                 setSuccessMessage(null);
               }}
-              className={`flex-1 pb-3 text-sm font-semibold border-b-2 text-center transition ${
+              className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${
                 mode === "activate"
-                  ? "border-purple-600 text-purple-700"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "bg-purple-600 text-white shadow-sm"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              Activate / Reset Account
+              Activate Account
             </button>
           </div>
 
+          {/* Feedback Alerts */}
           {errorMessage && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{errorMessage}</span>
+            <div className="mb-4 p-3 rounded-xl bg-rose-950/40 border border-rose-800/60 text-rose-300 text-xs flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+              <span className="leading-relaxed">{errorMessage}</span>
             </div>
           )}
 
           {successMessage && (
-            <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{successMessage}</span>
+            <div className="mb-4 p-3 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-emerald-300 text-xs flex items-start gap-2.5">
+              <CheckCircle className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+              <span className="leading-relaxed">{successMessage}</span>
             </div>
           )}
 
           {mode === "login" ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Registered Email Address
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Email address
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                     <Mail className="h-4 w-4" />
                   </div>
                   <input
@@ -147,18 +151,28 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. admin@literatrack.demo"
-                    className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent text-slate-900 placeholder-slate-400"
+                    placeholder="name@literatrack.demo"
+                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Password
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-medium text-slate-300">Password</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("activate");
+                      setErrorMessage(null);
+                    }}
+                    className="text-[11px] text-purple-400 hover:text-purple-300 transition"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                     <Lock className="h-4 w-4" />
                   </div>
                   <input
@@ -167,49 +181,38 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent text-slate-900 placeholder-slate-400"
+                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 transition"
                   />
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">First time logging in?</span>
-                <button
-                  type="button"
-                  onClick={() => setMode("activate")}
-                  className="font-semibold text-purple-600 hover:text-purple-700"
-                >
-                  Activate Account
-                </button>
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50 transition"
+                className="w-full mt-2 py-2.5 px-4 bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-semibold text-xs rounded-xl shadow-lg shadow-purple-600/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                {loading ? "Authenticating with Supabase..." : "Sign In to Portal"}
-                <ArrowRight className="w-4 h-4" />
+                {loading ? "Signing in..." : "Sign In"}
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </form>
           ) : (
             <form onSubmit={handleAccountActivation} className="space-y-4">
-              <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-xs text-indigo-900">
-                <p className="font-semibold mb-1 flex items-center gap-1.5">
+              <div className="p-3 bg-purple-950/30 border border-purple-800/40 rounded-xl text-xs text-purple-200">
+                <p className="font-semibold mb-1 flex items-center gap-1.5 text-purple-300">
                   <KeyRound className="w-3.5 h-3.5" />
-                  First-Time Account Activation
+                  Account Activation & Recovery
                 </p>
-                <p className="text-indigo-700 leading-relaxed">
-                  Students and teachers are enrolled by the administrator. Enter your registered email to receive an official Supabase recovery/verification link to set your password.
+                <p className="text-purple-300/80 text-[11px] leading-relaxed">
+                  Enter your registered email to receive an official activation link to set your password.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Your Registered Email
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Registered Email
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                     <Mail className="h-4 w-4" />
                   </div>
                   <input
@@ -217,8 +220,8 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. yourname@student.literatrack.demo"
-                    className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent text-slate-900 placeholder-slate-400"
+                    placeholder="name@student.literatrack.demo"
+                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-100 placeholder-slate-500 transition"
                   />
                 </div>
               </div>
@@ -226,59 +229,26 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition"
+                className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-purple-600/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                {loading ? "Sending link..." : "Send Verification & Activation Link"}
-                <Mail className="w-4 h-4" />
+                {loading ? "Sending link..." : "Send Activation Link"}
+                <Mail className="w-3.5 h-3.5" />
               </button>
             </form>
           )}
-
-          {/* Quick Demo Evaluation Switcher */}
-          <div className="mt-8 pt-6 border-t border-slate-200">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                Quick Evaluation Access
-              </span>
-              <span className="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-semibold">
-                Instant Demo
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mb-3">
-              Click any role below to explore the dashboard:
-            </p>
-            <div className="space-y-2">
-              {DEMO_USERS.slice(0, 3).map((u) => (
-                <button
-                  key={u.id}
-                  onClick={() => switchDemoRole(u)}
-                  className="w-full text-left p-2.5 rounded-lg border border-slate-200 hover:border-purple-300 hover:bg-purple-50/50 transition group flex items-center justify-between"
-                >
-                  <div className="truncate">
-                    <div className="text-xs font-bold text-slate-800 flex items-center gap-2">
-                      <span>{u.name}</span>
-                      <span className="capitalize text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 group-hover:bg-purple-100 group-hover:text-purple-700">
-                        {u.role}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-500 truncate">{u.detail}</div>
-                  </div>
-                  <UserCheck className="w-4 h-4 text-slate-400 group-hover:text-purple-600 shrink-0 ml-2" />
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
 
-        {/* Security / RBAC footnote */}
-        <div className="mt-4 text-center">
-          <p className="text-xs text-indigo-200 flex items-center justify-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            Secured by Supabase Row Level Security & RBAC Policies
+        {/* Security footnote */}
+        <div className="mt-6 text-center">
+          <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+            Protected with role-based access control
           </p>
         </div>
       </div>
+
+      {/* Discreet Prototype & Dev Controls */}
+      <DevToolbar />
     </div>
   );
 }
