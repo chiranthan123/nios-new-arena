@@ -51,14 +51,8 @@ export default function TeacherClassesListPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                My Class Schedule
-              </span>
-              <span className="text-xs text-slate-500 font-medium">{classes.length} Total</span>
-            </div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">My Classes</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Classes</h1>
+            <p className="text-xs text-slate-500 mt-1">
               Manage your instructional sessions and submit attendance records.
             </p>
           </div>

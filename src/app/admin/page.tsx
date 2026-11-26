@@ -13,15 +13,19 @@ import {
   CalendarDays,
   Percent,
   PlusCircle,
-  ArrowRight,
-  Sparkles,
   Activity,
   CheckCircle2,
-  Clock,
-  ShieldCheck,
   ChevronRight,
-  BookOpen,
 } from "lucide-react";
+
+function formatActionText(action: string, entityType: string) {
+  const norm = action.toLowerCase();
+  if (norm.includes("class_created") || norm.includes("create")) return "scheduled a new class";
+  if (norm.includes("attendance")) return "recorded class attendance";
+  if (norm.includes("student")) return "admitted a student";
+  if (norm.includes("teacher")) return "registered a teacher";
+  return `updated ${entityType.toLowerCase()}`;
+}
 
 export default function AdminDashboardPage() {
   const { demoMode } = useAuth();
@@ -44,22 +48,11 @@ export default function AdminDashboardPage() {
         {/* Top welcome banner */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200">
-                Administration Central
-              </span>
-              {demoMode && (
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-600" />
-                  Sample Records Active
-                </span>
-              )}
-            </div>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-              Institutional Overview
+              Dashboard
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              Monitoring NIOS Secondary (Class 10) & Senior Secondary (Class 12) academic delivery and attendance.
+              Overview of student enrollment, faculty, classes, and attendance records.
             </p>
           </div>
 
@@ -76,13 +69,13 @@ export default function AdminDashboardPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow-sm transition"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Register Teacher</span>
+              <span>Add Teacher</span>
             </Link>
           </div>
         </div>
 
         {/* 5 Core Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
           {/* Total Students */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <div className="flex items-center justify-between mb-3">
@@ -96,14 +89,14 @@ export default function AdminDashboardPage() {
             <div className="text-2xl font-black text-slate-900">
               {loading ? "..." : stats?.totalStudents ?? 0}
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Enrolled NIOS candidates</p>
+            <p className="text-[11px] text-slate-400 mt-1">Enrolled students</p>
           </div>
 
           {/* Active Students */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Active Learners
+                Active Students
               </span>
               <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4" />
@@ -119,7 +112,7 @@ export default function AdminDashboardPage() {
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Teaching Faculty
+                Teachers
               </span>
               <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
                 <GraduationCap className="w-4 h-4" />
@@ -128,7 +121,7 @@ export default function AdminDashboardPage() {
             <div className="text-2xl font-black text-slate-900">
               {loading ? "..." : stats?.totalTeachers ?? 0}
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Active subject educators</p>
+            <p className="text-[11px] text-slate-400 mt-1">Active faculty</p>
           </div>
 
           {/* Total Classes Conducted */}
@@ -148,10 +141,10 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Overall Attendance Percentage */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs col-span-2 sm:col-span-1">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Overall Attendance
+                Attendance Rate
               </span>
               <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
                 <Percent className="w-4 h-4" />
@@ -160,7 +153,7 @@ export default function AdminDashboardPage() {
             <div className="text-2xl font-black text-purple-700">
               {loading ? "..." : `${stats?.overallAttendancePercentage ?? 0}%`}
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">(Present + Late) / Total</p>
+            <p className="text-[11px] text-slate-400 mt-1">Overall average</p>
           </div>
         </div>
 
@@ -170,8 +163,8 @@ export default function AdminDashboardPage() {
           <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">Recently Registered Students</h3>
-                <p className="text-xs text-slate-500">Newly admitted NIOS learners</p>
+                <h3 className="font-bold text-slate-900 text-sm">Recent Students</h3>
+                <p className="text-xs text-slate-500">Latest student admissions</p>
               </div>
               <Link
                 href="/admin/students"
@@ -187,15 +180,12 @@ export default function AdminDashboardPage() {
                 stats.recentStudents.map((student) => (
                   <div key={student.id} className="py-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs border border-slate-200">
+                      <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs border border-slate-200 shrink-0">
                         {student.full_name.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-semibold text-xs text-slate-900 flex items-center gap-1.5">
-                          <span>{student.full_name}</span>
-                          <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-mono">
-                            {student.student_id}
-                          </span>
+                        <div className="font-semibold text-xs text-slate-900">
+                          {student.full_name}
                         </div>
                         <p className="text-[11px] text-slate-500">{student.education_level}</p>
                       </div>
@@ -222,8 +212,8 @@ export default function AdminDashboardPage() {
           <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">Recently Created Classes</h3>
-                <p className="text-xs text-slate-500">Live & completed learning sessions</p>
+                <h3 className="font-bold text-slate-900 text-sm">Recent Classes</h3>
+                <p className="text-xs text-slate-500">Conducted and scheduled sessions</p>
               </div>
               <Link
                 href="/admin/classes"
@@ -239,17 +229,14 @@ export default function AdminDashboardPage() {
                 stats.recentClasses.map((cls) => (
                   <div key={cls.id} className="py-3 flex items-center justify-between">
                     <div>
-                      <div className="font-semibold text-xs text-slate-900 flex items-center gap-1.5">
-                        <span>{cls.subject?.name || "Subject Session"}</span>
-                        <span className="text-[10px] bg-purple-50 text-purple-700 px-1.5 py-0.2 rounded font-mono border border-purple-200">
-                          {cls.session_code}
-                        </span>
+                      <div className="font-semibold text-xs text-slate-900">
+                        {cls.subject?.name || "Subject Session"}
                       </div>
                       <p className="text-[11px] text-slate-500 line-clamp-1">
                         {cls.title || cls.topics_covered}
                       </p>
                       <p className="text-[10px] text-slate-400 mt-0.5 flex items-center gap-2">
-                        <span>Date: {formatDate(cls.class_date)}</span>
+                        <span>{formatDate(cls.class_date)}</span>
                         <span>•</span>
                         <span>{formatTime(cls.start_time)} - {formatTime(cls.end_time)}</span>
                       </p>
@@ -257,15 +244,14 @@ export default function AdminDashboardPage() {
 
                     <div className="text-right shrink-0 ml-3">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                          cls.attendance_status === "completed"
+                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${cls.attendance_status === "completed"
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : "bg-amber-50 text-amber-700 border-amber-200"
-                        }`}
+                          }`}
                       >
-                        {cls.attendance_status === "completed" ? "Attendance Logged" : "Pending Log"}
+                        {cls.attendance_status === "completed" ? "Logged" : "Pending"}
                       </span>
-                      <p className="text-[10px] text-slate-400 mt-0.5">{cls.duration_minutes} mins</p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">{cls.duration_minutes}m</p>
                     </div>
                   </div>
                 ))
@@ -278,37 +264,32 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Recent Application Activity Logs */}
+        {/* Recent Activity Feed */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                <Activity className="w-4 h-4 text-purple-600" />
-                Recent Application Activity & Audit Trail
-              </h3>
-              <p className="text-xs text-slate-500">Live operational events across LiteraTrack</p>
-            </div>
+          <div className="mb-4">
+            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <Activity className="w-4 h-4 text-purple-600" />
+              Recent Activity
+            </h3>
+            <p className="text-xs text-slate-500">Live operational updates</p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {stats?.recentActivities && stats.recentActivities.length > 0 ? (
               stats.recentActivities.map((act) => (
                 <div
                   key={act.id}
-                  className="p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex items-start justify-between gap-3 text-xs"
+                  className="p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between gap-3 text-xs"
                 >
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-[10px]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 font-bold text-[10px]">
                       {act.actor_name.charAt(0)}
                     </div>
                     <div>
                       <span className="font-semibold text-slate-900">{act.actor_name}</span>{" "}
-                      <span className="text-slate-600">performed</span>{" "}
-                      <span className="font-mono font-bold text-purple-700">{act.action}</span>{" "}
-                      <span className="text-slate-600">on {act.entity_type}</span>{" "}
-                      {act.entity_id && (
-                        <span className="font-mono text-slate-500">({act.entity_id})</span>
-                      )}
+                      <span className="text-slate-600">
+                        {formatActionText(act.action, act.entity_type)}
+                      </span>
                     </div>
                   </div>
                   <span className="text-[11px] text-slate-400 shrink-0 font-medium">

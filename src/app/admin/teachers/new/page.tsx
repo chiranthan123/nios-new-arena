@@ -111,12 +111,6 @@ export default function AddTeacherPage() {
             <ArrowLeft className="w-4 h-4" />
             <span>Back to All Faculty</span>
           </Link>
-          {demoMode && (
-            <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              Demo Record Active
-            </span>
-          )}
         </div>
 
         <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-xs">
@@ -125,9 +119,9 @@ export default function AddTeacherPage() {
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-black text-slate-900">Register Teaching Faculty</h1>
+              <h1 className="text-xl font-bold text-slate-900">Add Teacher</h1>
               <p className="text-xs text-slate-500">
-                Enroll educator profile and assign authorized subject streams.
+                Create educator profile and assign authorized subject streams.
               </p>
             </div>
           </div>

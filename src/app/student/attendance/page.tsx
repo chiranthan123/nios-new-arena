@@ -70,17 +70,9 @@ export default function StudentMyAttendancePage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-              Personal Attendance Report
-            </span>
-            <span className="text-xs font-mono text-purple-700">
-              {studentData?.student_id || "STU-2026-0001"}
-            </span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">My Attendance</h1>
-          <p className="text-xs text-slate-500">
-            Attendance percentage calculation adheres to NIOS institutional criteria.
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Attendance</h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Track your class attendance history and completion rate.
           </p>
         </div>
 
@@ -89,7 +81,7 @@ export default function StudentMyAttendancePage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-wider text-purple-200 font-semibold mb-1">
-                Official NIOS Percentage Calculation
+                Attendance Percentage Calculation
               </div>
               <div className="text-xl md:text-2xl font-mono font-bold tracking-tight">
                 Attendance % = (Present + Late) ÷ Conducted Classes × 100

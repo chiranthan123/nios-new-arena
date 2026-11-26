@@ -63,26 +63,18 @@ export default function AdminTeachersListPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                Faculty Records
-              </span>
-              <span className="text-xs text-slate-500 font-medium">
-                {teachers.length} Active Educators
-              </span>
-            </div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Faculty Management</h1>
-            <p className="text-xs text-slate-500">
-              Manage teacher profiles, subject competencies, and assigned NIOS streams.
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Teachers</h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Manage faculty directory and assigned subjects.
             </p>
           </div>
 
           <Link
             href="/admin/teachers/new"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-sm transition shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Register New Teacher</span>
+            <span>Add Teacher</span>
           </Link>
         </div>
 

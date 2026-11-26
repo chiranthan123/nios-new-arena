@@ -96,29 +96,21 @@ export default function StudentDashboardPage() {
         {/* Welcome Card */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-black text-2xl shadow-md shadow-emerald-900/20">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-bold text-xl shadow-sm">
               {studentData?.full_name?.charAt(0) || "S"}
             </div>
             <div>
-              <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                  NIOS Learner
-                </span>
-                <span className="font-mono text-xs font-bold text-purple-700">
-                  {studentData?.student_id || "STU-2026-0001"}
-                </span>
-              </div>
               <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-                Welcome, {studentData?.full_name || "Aarav Patel"}
+                Welcome, {studentData?.full_name || "Student"}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
-                {studentData?.education_level || "Secondary (Class 10)"} Stream
+                {studentData?.education_level || "Student Portal"}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className={`px-3 py-1.5 rounded-xl border text-xs font-bold ${statusColor}`}>
+            <div className={`px-3 py-1.5 rounded-xl border text-xs font-semibold ${statusColor}`}>
               {statusBadge}
             </div>
           </div>
@@ -320,7 +312,7 @@ export default function StudentDashboardPage() {
               </h3>
             </div>
             <p className="text-xs text-slate-500 mb-4">
-              Upcoming NIOS self-study milestones and examination preparations.
+              Upcoming self-study milestones and examination preparations.
             </p>
 
             <div className="space-y-2.5">
@@ -352,7 +344,7 @@ export default function StudentDashboardPage() {
               <h3 className="font-bold text-slate-900 text-sm">Attendance Policy Guidelines</h3>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed mb-3">
-              According to NIOS learning centre standards, candidates must maintain a minimum of 75% attendance across contact sessions to ensure examination clearance.
+              Students must maintain a minimum of 75% attendance across contact sessions to ensure examination clearance.
             </p>
             <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 font-mono text-[11px]">
               Formula: (Present + Late) ÷ Total Conducted Classes × 100

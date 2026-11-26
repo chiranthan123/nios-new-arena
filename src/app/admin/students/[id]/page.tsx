@@ -342,7 +342,7 @@ function StudentProfileContent() {
             {/* Subject Allocation */}
             <div className="pt-4 border-t border-slate-200">
               <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-                Enrolled NIOS Subjects:
+                Enrolled Subjects:
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                 {subjectsList.map((sub) => {

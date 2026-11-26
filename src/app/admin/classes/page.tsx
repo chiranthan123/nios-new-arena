@@ -54,17 +54,9 @@ export default function AdminClassesPage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-              Institutional Schedule
-            </span>
-            <span className="text-xs text-slate-500 font-medium">
-              {classes.length} Sessions Conducted & Scheduled
-            </span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Class Sessions</h1>
-          <p className="text-xs text-slate-500">
-            Audit learning sessions across all NIOS faculty and curriculum subjects.
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Class Sessions</h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Overview of scheduled and completed learning sessions.
           </p>
         </div>
 

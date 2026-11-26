@@ -74,26 +74,18 @@ export default function AdminStudentsListPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
-                Learner Records
-              </span>
-              <span className="text-xs text-slate-500 font-medium">
-                {students.length} Total Enrolled
-              </span>
-            </div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Student Management</h1>
-            <p className="text-xs text-slate-500">
-              Manage admissions, academic levels, subject allocations and profile data.
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Students</h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Manage student directory, admissions, and enrolled subjects.
             </p>
           </div>
 
           <Link
             href="/admin/students/new"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-sm transition shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg shadow-sm transition shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Admit New Student</span>
+            <span>Add Student</span>
           </Link>
         </div>
 

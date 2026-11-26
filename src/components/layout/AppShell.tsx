@@ -3,7 +3,7 @@
 import React, { useState, Suspense } from "react";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
-import { DemoBanner } from "./DemoBanner";
+import { DevToolbar } from "./DevToolbar";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -14,7 +14,6 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col antialiased">
-      <DemoBanner />
       <div className="flex flex-1">
         <Suspense fallback={<aside className="fixed top-0 bottom-0 left-0 w-64 bg-slate-900 hidden lg:block" />}>
           <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
@@ -23,9 +22,12 @@ export function AppShell({ children }: AppShellProps) {
           <Suspense fallback={<header className="h-14 bg-white border-b border-slate-200" />}>
             <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
           </Suspense>
-          <main className="flex-1 p-3.5 sm:p-5 md:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden">{children}</main>
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden">
+            {children}
+          </main>
         </div>
       </div>
+      <DevToolbar />
     </div>
   );
 }

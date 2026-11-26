@@ -159,12 +159,6 @@ export default function CreateClassPage() {
             <ArrowLeft className="w-4 h-4" />
             <span>Back to My Classes</span>
           </Link>
-          {demoMode && (
-            <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              Demo Data Active
-            </span>
-          )}
         </div>
 
         <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-xs">

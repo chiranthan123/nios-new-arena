@@ -51,17 +51,9 @@ export default function AdminAttendancePage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
-              Institutional Attendance
-            </span>
-            <span className="text-xs text-slate-500 font-medium">
-              {records.length} Recorded Entries • {auditLogs.length} Audit Revisions
-            </span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Attendance Central</h1>
-          <p className="text-xs text-slate-500">
-            Audit learner attendance, custom late arrivals, and educator modification histories.
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Attendance</h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Review student attendance records and modification history.
           </p>
         </div>
 

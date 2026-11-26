@@ -80,7 +80,7 @@ export default function LoginPage() {
         </div>
         <h2 className="text-3xl font-extrabold text-white tracking-tight">LiteraTrack</h2>
         <p className="mt-1 text-sm text-indigo-200">
-          Academic Progress & Attendance Portal for NIOS Learning Centres
+          Academic Progress & Attendance Portal
         </p>
       </div>
 
@@ -246,7 +246,7 @@ export default function LoginPage() {
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-3">
-              Click any role below to instantly explore the dashboard with pre-populated NIOS records:
+              Click any role below to explore the dashboard:
             </p>
             <div className="space-y-2">
               {DEMO_USERS.slice(0, 3).map((u) => (

@@ -135,12 +135,6 @@ export default function AddStudentPage() {
             <ArrowLeft className="w-4 h-4" />
             <span>Back to All Students</span>
           </Link>
-          {demoMode && (
-            <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              Demo Record Flag Active
-            </span>
-          )}
         </div>
 
         <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-xs">
@@ -149,9 +143,9 @@ export default function AddStudentPage() {
               <UserPlus className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-black text-slate-900">Student Admission & Enrollment</h1>
+              <h1 className="text-xl font-bold text-slate-900">Add Student</h1>
               <p className="text-xs text-slate-500">
-                Register a new NIOS candidate. A unique Student ID will be generated automatically.
+                Register a new student profile and allocate courses.
               </p>
             </div>
           </div>
@@ -344,10 +338,10 @@ export default function AddStudentPage() {
               </div>
             </div>
 
-            {/* Section 4: NIOS Admission & Subject Allocation */}
+            {/* Section 4: Course Allocation */}
             <div className="pt-4 border-t border-slate-200">
               <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
-                4. NIOS Stream & Course Allocation
+                4. Course Allocation
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
                 <div>

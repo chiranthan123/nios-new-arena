@@ -130,17 +130,11 @@ function TeacherAttendanceContent() {
   return (
     <div className="space-y-6">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-              Attendance Hub
-            </span>
-            <span className="text-xs text-slate-500 font-medium">Educator Management</span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             Attendance Management
           </h1>
-          <p className="text-xs text-slate-500">
-            Multi-view tracking: Individual student history, subject attendance, class rosters, and audit-logged corrections.
+          <p className="text-xs text-slate-500 mt-1">
+            Track student history, subject attendance, class rosters, and record corrections.
           </p>
         </div>
 

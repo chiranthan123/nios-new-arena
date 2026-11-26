@@ -66,25 +66,17 @@ export default function TeacherDashboardPage() {
         {/* Welcome Banner */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                Educator Portal
-              </span>
-              <span className="text-xs font-mono text-slate-500">
-                {teacherData?.teacher_id || "TCH-2026-0001"}
-              </span>
-            </div>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">
               Welcome back, {teacherData?.full_name || "Educator"}
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              NIOS Curriculum Faculty • {teacherData?.subjects?.map((s) => s.name).join(", ") || "Mathematics"}
+            <p className="text-xs text-slate-500 mt-1">
+              {teacherData?.subjects?.map((s) => s.name).join(", ") || "Active Educator"}
             </p>
           </div>
 
           <Link
             href="/teacher/classes/new"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Create Class</span>
@@ -170,11 +162,8 @@ export default function TeacherDashboardPage() {
                   className="bg-white p-4 rounded-xl border border-amber-200 flex items-center justify-between shadow-2xs"
                 >
                   <div>
-                    <span className="font-mono text-[10px] text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded font-bold">
-                      {cls.session_code}
-                    </span>
-                    <h3 className="font-bold text-xs text-slate-900 mt-1">{cls.title || cls.topics_covered}</h3>
-                    <p className="text-[11px] text-slate-500">
+                    <h3 className="font-bold text-xs text-slate-900">{cls.title || cls.topics_covered}</h3>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
                       {formatDate(cls.class_date)} • {formatTime(cls.start_time)} ({cls.duration_minutes}m)
                     </p>
                   </div>
@@ -214,8 +203,8 @@ export default function TeacherDashboardPage() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded">
-                      {c.session_code}
+                    <span className="text-xs font-semibold text-blue-700">
+                      {c.subject?.name || "Subject Session"}
                     </span>
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase ${
@@ -231,11 +220,8 @@ export default function TeacherDashboardPage() {
                   <h4 className="font-bold text-sm text-slate-900 leading-snug">
                     {c.title || c.topics_covered}
                   </h4>
-                  <div className="text-xs font-semibold text-blue-700 mt-1">
-                    {c.subject?.name || "Subject Competency"}
-                  </div>
                   <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                    Topics: {c.topics_covered}
+                    {c.topics_covered}
                   </p>
                 </div>
 

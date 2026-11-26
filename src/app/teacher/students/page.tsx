@@ -43,16 +43,8 @@ export default function AssignedStudentsPage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-              Roster
-            </span>
-            <span className="text-xs text-slate-500 font-medium">
-              {students.length} Learners in Your Subject Tracks
-            </span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Assigned Students</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Assigned Students</h1>
+          <p className="text-xs text-slate-500 mt-1">
             Learners enrolled in subjects matching your teaching assignments.
           </p>
         </div>

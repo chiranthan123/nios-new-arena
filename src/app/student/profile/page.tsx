@@ -45,15 +45,9 @@ export default function StudentProfilePage() {
     <AppShell>
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-              Student Record
-            </span>
-            <span className="text-xs font-mono text-purple-700">{student.student_id}</span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">My Profile</h1>
-          <p className="text-xs text-slate-500">
-            Official student registration details recorded with the NIOS learning centre.
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Profile</h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Student registration details and enrolled subjects.
           </p>
         </div>
 
@@ -149,7 +143,7 @@ export default function StudentProfilePage() {
 
           <div className="pt-6 border-t border-slate-200">
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-4">
-              Enrolled NIOS Curriculum Subjects
+              Enrolled Subjects
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {student.subjects?.map((sub: any) => (
