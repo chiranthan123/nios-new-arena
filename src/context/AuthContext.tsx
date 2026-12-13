@@ -187,24 +187,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             await loadRoleEntities(metaRole, session.user.email || "", session.user.id);
           }
         } else {
-          // If no active session, start with default demo admin
-          const defaultAdmin = DEMO_USERS[0];
-          localStorage.setItem("literatrack_active_user", JSON.stringify(defaultAdmin));
-          if (typeof document !== "undefined") {
-            document.cookie = `literatrack_role=${defaultAdmin.role}; path=/; max-age=86400; SameSite=Lax`;
-          }
-          setCurrentRole(defaultAdmin.role);
-          setProfile({
-            id: defaultAdmin.id,
-            email: defaultAdmin.email,
-            role: defaultAdmin.role,
-            full_name: defaultAdmin.name,
-            status: "active",
-            is_demo: true,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          });
-          setUser({ id: defaultAdmin.id, email: defaultAdmin.email });
+          setUser(null);
+          setProfile(null);
+          setCurrentRole(null);
+          setStudentData(null);
+          setTeacherData(null);
         }
       } catch (err) {
         console.error("Auth init error:", err);
@@ -251,8 +238,64 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const normalizedEmail = email.trim().toLowerCase();
+
+      // 1. Check locally activated demo/offline accounts first
+      if (typeof window !== "undefined") {
+        try {
+          const localAccountsRaw = localStorage.getItem("literatrack_local_accounts");
+          if (localAccountsRaw) {
+            const localAccounts: Array<{
+              email: string;
+              password: string;
+              role: UserRole;
+              name: string;
+              id: string;
+            }> = JSON.parse(localAccountsRaw);
+            const matchedLocal = localAccounts.find(
+              (acc) => acc.email.toLowerCase() === normalizedEmail
+            );
+            if (matchedLocal) {
+              if (matchedLocal.password !== password) {
+                return { success: false, error: "Invalid email or password." };
+              }
+              await switchDemoRole({
+                email: matchedLocal.email,
+                role: matchedLocal.role,
+                name: matchedLocal.name,
+                id: matchedLocal.id,
+                detail: "Activated account",
+              });
+              return { success: true };
+            }
+          }
+        } catch {
+          // ignore localStorage parse errors
+        }
+      }
+
+      // 2. Check built-in DEMO_USERS when demoMode is enabled
+      const matchedDemo = DEMO_USERS.find(
+        (u) => u.email.toLowerCase() === normalizedEmail
+      );
+      if (matchedDemo && demoMode) {
+        await switchDemoRole(matchedDemo);
+        return { success: true };
+      }
+
+      // 3. Standard Supabase Auth sign in
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
       if (error) {
+        if (error.message.toLowerCase().includes("email not confirmed")) {
+          return {
+            success: false,
+            error:
+              "Email not confirmed yet. Please check your inbox/spam for the verification link, or disable 'Confirm email' in Supabase Dashboard → Authentication → Providers → Email.",
+          };
+        }
         return { success: false, error: error.message };
       }
       localStorage.removeItem("literatrack_active_user");
@@ -268,14 +311,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // If profile record does not exist yet in profiles table, create it
       if (!prof) {
         const userRole = (data.user.user_metadata?.role as UserRole) || "admin";
-        const userName = data.user.user_metadata?.full_name || email.split("@")[0];
+        const userName = data.user.user_metadata?.full_name || normalizedEmail.split("@")[0];
         try {
           const { data: newProf } = await supabase
             .from("profiles")
             .upsert(
               {
                 id: data.user.id,
-                email: email.toLowerCase(),
+                email: normalizedEmail,
                 role: userRole,
                 full_name: userName,
                 status: "active",
@@ -299,14 +342,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (prof) {
         setProfile(prof);
         setCurrentRole(prof.role);
-        await loadRoleEntities(prof.role, email, prof.id);
-
-        if (prof.role === "admin") router.push("/admin");
-        else if (prof.role === "teacher") router.push("/teacher");
-        else if (prof.role === "student") router.push("/student");
+        await loadRoleEntities(prof.role, normalizedEmail, prof.id);
       } else {
-        router.push("/admin");
+        setCurrentRole(userRole);
       }
+
+      router.refresh();
+      if (userRole === "admin") router.push("/admin");
+      else if (userRole === "teacher") router.push("/teacher");
+      else if (userRole === "student") router.push("/student");
+
       return { success: true };
     } catch (err: any) {
       return { success: false, error: err.message || "An unexpected login error occurred" };
@@ -462,6 +507,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      // If this is a demo/local record, activate locally without requiring Supabase email confirmation
+      if (verification.is_demo && typeof window !== "undefined") {
+        const localRaw = localStorage.getItem("literatrack_local_accounts");
+        const localAccounts = localRaw ? JSON.parse(localRaw) : [];
+        const filtered = localAccounts.filter(
+          (acc: any) => acc.email.toLowerCase() !== verification.email!.toLowerCase()
+        );
+        filtered.push({
+          email: verification.email.toLowerCase(),
+          password,
+          role: verification.role,
+          name: verification.full_name || verification.email,
+          id: verification.record_id || `local-${Date.now()}`,
+        });
+        localStorage.setItem("literatrack_local_accounts", JSON.stringify(filtered));
+
+        await switchDemoRole({
+          email: verification.email.toLowerCase(),
+          role: verification.role,
+          name: verification.full_name || verification.email,
+          id: verification.record_id || `local-${Date.now()}`,
+          detail: "Activated account",
+        });
+
+        return {
+          success: true,
+          autoConfirmed: true,
+          email: verification.email,
+          role: verification.role,
+        };
+      }
+
       const res = await signUp(
         verification.email,
         password,
@@ -506,6 +583,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser({ id: roleOption.id, email: roleOption.email });
     await loadRoleEntities(roleOption.role, roleOption.email, roleOption.id);
 
+    router.refresh();
     if (roleOption.role === "admin") {
       router.push("/admin");
     } else if (roleOption.role === "teacher") {
@@ -526,6 +604,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setCurrentRole(null);
     setStudentData(null);
     setTeacherData(null);
+    router.refresh();
     router.push("/login");
   };
 

@@ -820,6 +820,7 @@ export class DataService {
     full_name?: string;
     email?: string;
     already_activated?: boolean;
+    is_demo?: boolean;
   }> {
     const cleanCode = code.trim().toUpperCase();
     const cleanContact = contact.trim().toLowerCase();
@@ -872,6 +873,7 @@ export class DataService {
         full_name: matchedStudent.full_name,
         email: matchedStudent.email,
         already_activated: Boolean(matchedStudent.profile_id),
+        is_demo: matchedStudent.is_demo || matchedStudent.email.endsWith(".demo"),
       };
     }
 
@@ -887,6 +889,7 @@ export class DataService {
         full_name: matchedTeacher.full_name,
         email: matchedTeacher.email,
         already_activated: Boolean(matchedTeacher.profile_id),
+        is_demo: matchedTeacher.is_demo || matchedTeacher.email.endsWith(".demo"),
       };
     }
 
