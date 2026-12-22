@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiteraTrack — Complete Feature Guide & Visual Manual (A4)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      padding: 12mm;
+      margin: 10mm auto;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .sheet {
+        margin: 0;
+        box-shadow: none;
+        width: 186mm;
+        height: 273mm;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    .print-bar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 999;
+      display: flex;
+      gap: 8px;
+    }
+
+    .print-btn {
+      background: #7c3aed;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+    }
+
+    .print-btn:hover {
+      background: #6d28d9;
+    }
+
+    /* Sheet Header */
+    .sheet-header {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 3.5mm;
+      margin-bottom: 4mm;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3e8ff;
+      color: #6b21a8;
+      margin-bottom: 2mm;
+    }
+
+    .badge-doc {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    h1 {
+      font-size: 15.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-size: 9pt;
+      color: #475569;
+      margin-top: 1mm;
+    }
+
+    .brand-tag {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #64748b;
+      text-align: right;
+    }
+
+    /* Visual Walkthrough 3-Step Rows */
+    .steps-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: 122mm 1fr;
+      gap: 4mm;
+      align-items: stretch;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 2.5mm;
+      height: 75mm;
+    }
+
+    .step-img-wrap {
+      width: 100%;
+      height: 70mm;
+      background: #0f172a;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .step-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1mm 1.5mm;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 8pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #7c3aed;
+      margin-bottom: 1.5mm;
+    }
+
+    .step-num.action {
+      color: #dc2626;
+    }
+
+    .step-num.result {
+      color: #059669;
+    }
+
+    .step-title {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2mm;
+      line-height: 1.25;
+    }
+
+    .step-desc {
+      font-size: 8.5pt;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    /* Explanation Sheet Styling */
+    .doc-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3.8mm;
+    }
+
+    .doc-section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 3.2mm 4mm;
+    }
+
+    .doc-section h2 {
+      font-size: 10pt;
+      font-weight: 800;
+      color: #1e293b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 1.8mm;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .doc-section p, .doc-section li {
+      font-size: 8.8pt;
+      color: #334155;
+      line-height: 1.48;
+    }
+
+    .doc-section ul, .doc-section ol {
+      padding-left: 4.5mm;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2mm;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5mm;
+    }
+
+    .formula-box {
+      background: #312e81;
+      color: #ffffff;
+      padding: 2.8mm 4mm;
+      border-radius: 6px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 9.2pt;
+      font-weight: 700;
+      margin: 1.5mm 0;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2mm 4mm;
+      margin-top: 1mm;
+    }
+
+    .kv-item {
+      font-size: 8.4pt;
+      line-height: 1.4;
+      color: #334155;
+    }
+
+    .kv-item strong {
+      color: #0f172a;
+    }
+
+    code {
+      font-family: Consolas, Monaco, monospace;
+      background: #e2e8f0;
+      padding: 0.5px 4px;
+      border-radius: 3px;
+      font-size: 8.2pt;
+      color: #0f172a;
+    }
+
+    /* Sheet Footer */
+    .sheet-footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 2.5mm;
+      margin-top: 3mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.8pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar no-print">
+    <button class="print-btn" onclick="window.print()">Print / Save as A4 PDF</button>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 1 — SHEET 1: VISUAL WALKTHROUGH                                 -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge">Feature 01 • Visual Guide</span>
+        <h1>Authentication &amp; First-Time Account Activation</h1>
+        <p class="subtitle">Clean portal sign-in paired with ID-verified student &amp; teacher account claiming</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 1 of 12</div>
+    </header>
+
+    <div class="steps-stack">
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f1_step1_login_base.png" alt="Login Base Page" />
+        </div>
+        <div class="step-info">
+          <div class="step-num">Step 1 • Base Screen</div>
+          <div class="step-title">Minimalist Portal Sign-In</div>
+          <p class="step-desc">
+            Users land on <code>/login</code> featuring a distraction-free Sign In card with Email, Password, Forgot Password link, and a discreet bottom-right <strong>Demo Controls</strong> widget for persona evaluation.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f1_step2_login_click_activate.png" alt="Click Activate Account" />
+        </div>
+        <div class="step-info">
+          <div class="step-num action">Step 2 • Next Action</div>
+          <div class="step-title">Select "Activate Account" Tab</div>
+          <p class="step-desc">
+            First-time students or teachers enrolled by an administrator click the <strong>Activate Account</strong> tab (highlighted in red) to switch from standard Sign In to identity verification.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f1_step3_activate_account.png" alt="Activate Account Form" />
+        </div>
+        <div class="step-info">
+          <div class="step-num result">Step 3 • Target Feature</div>
+          <div class="step-title">ID + Email/Phone Verification &amp; Password Setup</div>
+          <p class="step-desc">
+            The user enters their assigned <strong>Student / Teacher ID</strong> (e.g. <code>STU-2026-0001</code>), their <strong>Registered Email or Phone</strong>, and chooses a personal password to claim and unlock their dashboard.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Educational Management Portal • Demo Data Mode</span>
+      <span>Feature 01 — Visual Walkthrough (A4 Sheet 1/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 1 — SHEET 2: FULL EXPLANATION                                   -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge badge-doc">Feature 01 • Documentation</span>
+        <h1>Authentication &amp; First-Time Account Activation</h1>
+        <p class="subtitle">Detailed architecture, verification workflow, and security guarantees</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 2 of 12</div>
+    </header>
+
+    <div class="doc-body">
+      <div class="doc-section">
+        <h2>1. Feature Overview &amp; Purpose</h2>
+        <p>
+          LiteraTrack uses an institutional onboarding model rather than open public registration. Administrators first enroll students and teachers into the institution's database, generating a unique identifier (such as <code>STU-2026-0001</code> or <code>TCH-2026-0001</code>) bound to their official email address and phone number. The Authentication &amp; First-Time Activation system ensures that only the legitimate owner of an enrolled record can claim portal access and establish login credentials—without incurring paid third-party email service fees or suffering from free-tier SMTP rate limits.
+        </p>
+      </div>
+
+      <div class="doc-section">
+        <h2>2. Step-by-Step User Workflow</h2>
+        <ol>
+          <li><strong>Standard Sign In (Returning Users):</strong> Returning administrators, teachers, and students enter their registered email and password on the <strong>Sign In</strong> tab and are routed directly to their role-specific workspace (<code>/admin</code>, <code>/teacher</code>, or <code>/student</code>).</li>
+          <li><strong>First-Time Identity Verification:</strong> New students or teachers switch to the <strong>Activate Account</strong> tab and supply both their private <strong>Unique ID</strong> and their <strong>Registered Email or Phone Number</strong>.</li>
+          <li><strong>Credential Provisioning:</strong> Once the system verifies that both values match an unclaimed record, the user sets and confirms a minimum 6-character password.</li>
+          <li><strong>Automatic Role Routing:</strong> The account is immediately linked to their student/teacher profile, a session cookie is issued, and the browser redirects straight into their personalized portal.</li>
+          <li><strong>Administrator Setup &amp; Password Recovery:</strong> Administrators can toggle <em>Admin setup?</em> on the activation tab or use the <strong>Forgot password?</strong> flow; additionally, admins can reset any user's activation lock directly from their profile card.</li>
+        </ol>
+      </div>
+
+      <div class="two-col">
+        <div class="doc-section">
+          <h2>3. Key UI Controls</h2>
+          <ul>
+            <li><strong>Segmented Mode Switcher:</strong> Instant toggle between <em>Sign In</em> and <em>Activate Account</em> without page reloads.</li>
+            <li><strong>Dual-Medium Input:</strong> Accepts either an email address or a 7+ digit phone number for identity matching.</li>
+            <li><strong>Demo Controls Widget:</strong> Bottom-right floating tool allowing 1-click persona switching during evaluation; disabled via <code>NEXT_PUBLIC_SHOW_DEV_TOOLS="false"</code> prior to launch.</li>
+          </ul>
+        </div>
+
+        <div class="doc-section">
+          <h2>4. Verification &amp; Matching Rules</h2>
+          <ul>
+            <li><strong>Case-Insensitive ID Match:</strong> Trims whitespace and normalizes <code>STU-2026-0001</code> / <code>TCH-2026-0001</code> to uppercase.</li>
+            <li><strong>Phone Normalization:</strong> Strips spaces, dashes, and country prefixes to match digits reliably.</li>
+            <li><strong>Anti-Hijacking Guard:</strong> Rejects activation attempts if <code>profile_id</code> is already claimed, preventing duplicate takeovers.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h2>5. Data &amp; Security Architecture</h2>
+        <div class="kv-grid">
+          <div class="kv-item"><strong>Supabase RPC:</strong> Calls <code>verify_enrollment(p_code, p_contact)</code> defined as <code>SECURITY DEFINER</code> so unauthenticated visitors can verify a single match without exposing student/teacher tables.</div>
+          <div class="kv-item"><strong>Middleware Isolation:</strong> <code>src/proxy.ts</code> enforces strict route protection—students cannot access <code>/teacher</code> or <code>/admin</code>, and teachers cannot access <code>/admin</code>.</div>
+          <div class="kv-item"><strong>Profile Sync:</strong> Links <code>auth.users.id</code> to <code>public.profiles</code> and populates <code>profile_id</code> on <code>students</code> or <code>teachers</code>.</div>
+          <div class="kv-item"><strong>Admin Reset Control:</strong> Admins can click <em>Reset Activation</em> on any student/teacher profile to unlink <code>profile_id</code> and re-issue first-time claiming.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Technical &amp; User Manual</span>
+      <span>Feature 01 — Complete Explanation (A4 Sheet 2/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 2 — SHEET 1: VISUAL WALKTHROUGH                                 -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge">Feature 02 • Visual Guide</span>
+        <h1>Admin Dashboard &amp; Institutional Analytics</h1>
+        <p class="subtitle">Real-time KPI metrics, recent admissions, class activity, and operational feed</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 3 of 12</div>
+    </header>
+
+    <div class="steps-stack">
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f2_step1_admin_dashboard.png" alt="Admin Dashboard" />
+        </div>
+        <div class="step-info">
+          <div class="step-num">Step 1 • Base Screen</div>
+          <div class="step-title">Executive Overview &amp; Live KPIs</div>
+          <p class="step-desc">
+            The <code>/admin</code> dashboard surfaces 5 instant KPIs with demo data: <strong>8 Total Students</strong>, <strong>8 Active Students</strong>, <strong>4 Teachers</strong>, <strong>6 Classes Held</strong>, and <strong>88% Attendance Rate</strong>, alongside recent students and classes.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f2_step2_admin_click_students.png" alt="Click Students in Sidebar" />
+        </div>
+        <div class="step-info">
+          <div class="step-num action">Step 2 • Next Action</div>
+          <div class="step-title">Click "Students" in Navigation</div>
+          <p class="step-desc">
+            To inspect or manage the full learner roster, the administrator clicks <strong>Students</strong> in the left sidebar (highlighted in red) or clicks <em>View All &gt;</em> on the Recent Students card.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f2_step3_admin_students_list.png" alt="Student Directory Table" />
+        </div>
+        <div class="step-info">
+          <div class="step-num result">Step 3 • Target Feature</div>
+          <div class="step-title">Searchable Student Roster</div>
+          <p class="step-desc">
+            Opens <code>/admin/students</code> displaying all 8 demo students with search, Class 10 / Class 12 level filters, status filters, enrolled subjects, and quick profile links.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Educational Management Portal • Demo Data Mode</span>
+      <span>Feature 02 — Visual Walkthrough (A4 Sheet 1/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 2 — SHEET 2: FULL EXPLANATION                                   -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge badge-doc">Feature 02 • Documentation</span>
+        <h1>Admin Dashboard &amp; Institutional Analytics</h1>
+        <p class="subtitle">Metric aggregation, navigation architecture, and live data isolation</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 4 of 12</div>
+    </header>
+
+    <div class="doc-body">
+      <div class="doc-section">
+        <h2>1. Feature Overview &amp; Purpose</h2>
+        <p>
+          The Admin Dashboard (<code>/admin</code>) serves as the central command center for institution coordinators and principals. Instead of requiring manual spreadsheet compilation, it aggregates student enrollments, faculty assignments, conducted class sessions, and attendance logs into a clean, responsive 5-card KPI summary and dual-column activity feed. It is engineered to adapt seamlessly across mobile phones, tablets, and desktop monitors via a collapsible sidebar layout.
+        </p>
+      </div>
+
+      <div class="doc-section">
+        <h2>2. Step-by-Step Operational Workflow</h2>
+        <ol>
+          <li><strong>Monitor KPI Health:</strong> Upon signing in as Administrator, the top row immediately computes <em>Total Students</em>, <em>Active Students</em>, <em>Teachers</em>, <em>Classes Held</em>, and <em>Overall Attendance Rate</em>.</li>
+          <li><strong>Inspect Recent Admissions &amp; Sessions:</strong> Two side-by-side panels list the 5 most recently admitted learners (with education level and admission date) and the 5 latest class sessions (showing subject, topic, time, and <em>Logged</em> / <em>Pending</em> badge).</li>
+          <li><strong>Drill Down to Directories:</strong> Clicking <strong>Students</strong> in the sidebar (or <strong>Enroll Student</strong> / <strong>Add Teacher</strong> in the header) transitions directly to management directories or creation forms.</li>
+          <li><strong>Filter &amp; Search Rosters:</strong> Inside <code>/admin/students</code>, administrators can search by student name, ID (<code>STU-2026-xxxx</code>), or email, and filter by education level or admission status.</li>
+        </ol>
+      </div>
+
+      <div class="two-col">
+        <div class="doc-section">
+          <h2>3. KPI Calculation Logic</h2>
+          <ul>
+            <li><strong>Active Students:</strong> Count of student records where <code>admission_status === "active"</code>.</li>
+            <li><strong>Classes Held:</strong> Count of sessions where <code>attendance_status === "completed"</code>.</li>
+            <li><strong>Overall Attendance %:</strong><br/><code>Math.round((Present + Late) / TotalMarked * 100)</code> across all logged entries (<code>88%</code> in demo dataset).</li>
+          </ul>
+        </div>
+
+        <div class="doc-section">
+          <h2>4. Responsive &amp; Minimalist UI</h2>
+          <ul>
+            <li><strong>Clean Hierarchy:</strong> Removes cluttered serial badges and verbose jargon so key numbers stand out immediately.</li>
+            <li><strong>Desktop &amp; Mobile Parity:</strong> Desktop renders dense data tables; viewports under 768px automatically switch to touch-friendly stacked cards.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h2>5. Data &amp; Security Architecture</h2>
+        <div class="kv-grid">
+          <div class="kv-item"><strong>Aggregation Engine:</strong> <code>DataService.getDashboardStats(demoMode)</code> queries students, teachers, classes, attendance, and activity logs in parallel via <code>Promise.all()</code>.</div>
+          <div class="kv-item"><strong>Demo vs. Production Isolation:</strong> Every table carries an <code>is_demo</code> boolean flag; toggling Demo Mode switches datasets cleanly without touching real records.</div>
+          <div class="kv-item"><strong>Activity Feed Translation:</strong> Raw system actions (e.g., <code>CLASS_CREATED</code>, <code>ATTENDANCE_LOGGED</code>) are translated into readable events.</div>
+          <div class="kv-item"><strong>Access Control:</strong> Protected by <code>is_admin()</code> RLS policies and Next.js proxy middleware so only administrators can view centre-wide metrics.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Technical &amp; User Manual</span>
+      <span>Feature 02 — Complete Explanation (A4 Sheet 2/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 3 — SHEET 1: VISUAL WALKTHROUGH                                 -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge">Feature 03 • Visual Guide</span>
+        <h1>Student Admission &amp; Course Enrollment</h1>
+        <p class="subtitle">Structured learner registration, automatic ID generation, and subject allocation</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 5 of 12</div>
+    </header>
+
+    <div class="steps-stack">
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f3_step1_students_directory.png" alt="Students Directory" />
+        </div>
+        <div class="step-info">
+          <div class="step-num">Step 1 • Base Screen</div>
+          <div class="step-title">Student Directory Overview</div>
+          <p class="step-desc">
+            The <code>/admin/students</code> page lists every enrolled student with their ID, level (Secondary Class 10 or Senior Secondary Class 12), guardian contact, enrolled subject tags, and active status.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f3_step2_click_add_student.png" alt="Click Add Student Button" />
+        </div>
+        <div class="step-info">
+          <div class="step-num action">Step 2 • Next Action</div>
+          <div class="step-title">Click "+ Add Student"</div>
+          <p class="step-desc">
+            To admit a new candidate, the administrator clicks the primary <strong>+ Add Student</strong> button (highlighted in red) at the top-right of the directory.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f3_step3_enroll_student_form.png" alt="Student Enrollment Form" />
+        </div>
+        <div class="step-info">
+          <div class="step-num result">Step 3 • Target Feature</div>
+          <div class="step-title">4-Section Admission &amp; Subject Allocation</div>
+          <p class="step-desc">
+            The <code>/admin/students/new</code> form captures personal info (with auto-calculated age from DOB), guardian details, prior education, and level-filtered <strong>Course Allocation</strong> checkboxes.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Educational Management Portal • Demo Data Mode</span>
+      <span>Feature 03 — Visual Walkthrough (A4 Sheet 1/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 3 — SHEET 2: FULL EXPLANATION                                   -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge badge-doc">Feature 03 • Documentation</span>
+        <h1>Student Admission &amp; Course Enrollment</h1>
+        <p class="subtitle">Form validation, dynamic subject filtering, and downstream attendance impact</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 6 of 12</div>
+    </header>
+
+    <div class="doc-body">
+      <div class="doc-section">
+        <h2>1. Feature Overview &amp; Purpose</h2>
+        <p>
+          The Student Admission &amp; Course Enrollment module (<code>/admin/students/new</code> and <code>/admin/students/[id]</code>) establishes the authoritative academic profile for every learner. Beyond storing contact and guardian details, it binds each student to a specific <strong>Education Level</strong> (Class 10 Secondary or Class 12 Senior Secondary), an <strong>Admission Date</strong>, and an exact list of <strong>Enrolled Subjects</strong>. Those bindings directly power automatic roster generation when teachers log class attendance.
+        </p>
+      </div>
+
+      <div class="doc-section">
+        <h2>2. Four-Section Admission Workflow</h2>
+        <ol>
+          <li><strong>Section 1 — Personal Information:</strong> Captures Full Name, Date of Birth (automatically computing Age via <code>calculateAge(dob)</code>), Gender, Email (used as the primary login &amp; activation identifier), Phone, and Address.</li>
+          <li><strong>Section 2 — Guardian &amp; Emergency Details:</strong> Records Guardian Name and Contact Number for attendance and academic notifications.</li>
+          <li><strong>Section 3 — Prior Academic Background:</strong> Logs Previous Education, Last Completed Class, and Previous School.</li>
+          <li><strong>Section 4 — Course Allocation:</strong> Selecting Class 10 or Class 12 dynamically filters the available curriculum subjects so administrators only enroll learners in level-appropriate subjects.</li>
+        </ol>
+      </div>
+
+      <div class="two-col">
+        <div class="doc-section">
+          <h2>3. Automated Validations &amp; Defaults</h2>
+          <ul>
+            <li><strong>Automatic ID Generation:</strong> Creates a unique <code>STU-YYYY-XXXX</code> code on submission.</li>
+            <li><strong>Dynamic Age Calculation:</strong> Updates age instantaneously when DOB is entered.</li>
+            <li><strong>Level-Safe Subject Reset:</strong> Changing Education Level clears mismatched subject selections automatically.</li>
+          </ul>
+        </div>
+
+        <div class="doc-section">
+          <h2>4. Profile Editing &amp; Portal Access</h2>
+          <ul>
+            <li><strong>Credential Sharing:</strong> Clicking any student opens their detail page with a <strong>Portal Access</strong> card to copy their ID &amp; Email or reset activation.</li>
+            <li><strong>Status Lifecycle:</strong> Supports <code>active</code>, <code>inactive</code>, <code>graduated</code>, <code>withdrawn</code>, and <code>suspended</code> statuses.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h2>5. Data &amp; Security Architecture</h2>
+        <div class="kv-grid">
+          <div class="kv-item"><strong>Relational Tables:</strong> Writes to <code>public.students</code> and inserts many-to-many course links into <code>public.student_subjects</code>.</div>
+          <div class="kv-item"><strong>Admission Date Enforcement:</strong> <code>admission_date</code> ensures teachers never see a student in attendance rosters for classes held before the student joined.</div>
+          <div class="kv-item"><strong>Offline/Demo Fallback:</strong> If running in Demo Mode or offline, custom admissions persist to browser <code>localStorage</code> seamlessly.</div>
+          <div class="kv-item"><strong>Audit Logging:</strong> Every new admission appends a <code>STUDENT_ENROLLED</code> entry to the activity log.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Technical &amp; User Manual</span>
+      <span>Feature 03 — Complete Explanation (A4 Sheet 2/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 4 — SHEET 1: VISUAL WALKTHROUGH                                 -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge">Feature 04 • Visual Guide</span>
+        <h1>Teacher Class Scheduling &amp; Attendance Logging</h1>
+        <p class="subtitle">Educator workspace, automatic eligible-student roster selection, and late delay tracking</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 7 of 12</div>
+    </header>
+
+    <div class="steps-stack">
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f4_step1_teacher_dashboard.png" alt="Teacher Dashboard" />
+        </div>
+        <div class="step-info">
+          <div class="step-num">Step 1 • Base Screen</div>
+          <div class="step-title">Educator Workspace (Dr. Rajesh Sharma)</div>
+          <p class="step-desc">
+            Signing in as a teacher opens <code>/teacher</code>, displaying the educator's assigned classes, pending attendance logs, authorized subjects, and quick actions to <strong>Create Class</strong> or view <strong>My Classes</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f4_step2_teacher_click_log.png" alt="Click Log Attendance" />
+        </div>
+        <div class="step-info">
+          <div class="step-num action">Step 2 • Next Action</div>
+          <div class="step-title">Click "Log Attendance &rarr;" on Pending Session</div>
+          <p class="step-desc">
+            In <code>/teacher/classes</code>, pending sessions such as <em>CLS-2026-0008 (Differential Equations)</em> display an amber <strong>Log Attendance &rarr;</strong> button (highlighted in red) to start roll call.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f4_step3_teacher_log_attendance.png" alt="Attendance Logging Form" />
+        </div>
+        <div class="step-info">
+          <div class="step-num result">Step 3 • Target Feature</div>
+          <div class="step-title">Auto-Filtered Roster &amp; One-Click Roll Call</div>
+          <p class="step-desc">
+            <code>/teacher/attendance/log</code> automatically loads only the 3 eligible Class 12 Mathematics learners (Kavya, Siddharth, Tanvi) with <strong>Present</strong>, <strong>Late</strong> (custom minutes), and <strong>Absent</strong> toggles.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Educational Management Portal • Demo Data Mode</span>
+      <span>Feature 04 — Visual Walkthrough (A4 Sheet 1/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 4 — SHEET 2: FULL EXPLANATION                                   -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge badge-doc">Feature 04 • Documentation</span>
+        <h1>Teacher Class Scheduling &amp; Attendance Logging</h1>
+        <p class="subtitle">Automatic student eligibility filtering, overlap detection, and submission workflow</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 8 of 12</div>
+    </header>
+
+    <div class="doc-body">
+      <div class="doc-section">
+        <h2>1. Feature Overview &amp; Purpose</h2>
+        <p>
+          The Teacher Class &amp; Attendance Logging workflow eliminates manual roll-call errors by connecting class schedules directly to student enrollments. Teachers create sessions in <code>/teacher/classes/new</code> (restricted to their authorized subjects) and then mark attendance in <code>/teacher/attendance/log</code>. The system automatically computes which learners belong in the classroom based on four strict eligibility rules.
+        </p>
+      </div>
+
+      <div class="doc-section">
+        <h2>2. Automatic Student Selection Rules</h2>
+        <p>When a teacher opens <strong>Log Attendance</strong> for a class session, <code>DataService.getEligibleStudentsForClass(sessionId)</code> filters all students using four criteria:</p>
+        <ol>
+          <li><strong>Subject Enrollment:</strong> Student must be enrolled in the session's exact subject (e.g., <em>Mathematics Class 12</em>).</li>
+          <li><strong>Education Level Match:</strong> Student's <code>education_level</code> must match the session's level.</li>
+          <li><strong>Admission Date Check:</strong> <code>student.admission_date &lt;= session.class_date</code> (prevents marking students absent for classes held before they enrolled).</li>
+          <li><strong>Active Status:</strong> Student's <code>admission_status</code> must be <code>"active"</code>.</li>
+        </ol>
+      </div>
+
+      <div class="two-col">
+        <div class="doc-section">
+          <h2>3. Class Creation Safeguards</h2>
+          <ul>
+            <li><strong>Auto Duration:</strong> Computes exact minutes from Start Time and End Time automatically.</li>
+            <li><strong>Overlap Warning:</strong> Scans existing classes on the same date and alerts the teacher if time slots collide.</li>
+            <li><strong>Unique Session Code:</strong> Generates <code>CLS-YYYY-XXXX</code> automatically.</li>
+          </ul>
+        </div>
+
+        <div class="doc-section">
+          <h2>4. Roll-Call Controls</h2>
+          <ul>
+            <li><strong>Bulk Quick Mark:</strong> One-click <em>All Present</em> or <em>All Absent</em> buttons speed up large classes.</li>
+            <li><strong>Late Delay Tracking:</strong> Selecting <em>Late</em> reveals a preset selector (5, 10, 15, 20, 30 mins) plus custom minute input.</li>
+            <li><strong>Live Summary Pills:</strong> Header counters update Present, Late, and Absent totals in real time.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h2>5. Data &amp; Security Architecture</h2>
+        <div class="kv-grid">
+          <div class="kv-item"><strong>Atomic Submission:</strong> Submitting saves rows into <code>public.attendance</code> and flips the session's <code>attendance_status</code> from <code>pending</code> to <code>completed</code>.</div>
+          <div class="kv-item"><strong>Teacher Scoping:</strong> Teachers only see and log sessions belonging to their <code>teacher_id</code> and authorized subjects.</div>
+          <div class="kv-item"><strong>Mobile Card Mode:</strong> On phones/tablets, the attendance table transforms into ergonomic touch cards.</div>
+          <div class="kv-item"><strong>Instant Percentage Sync:</strong> Completed classes immediately enter student attendance denominators.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Technical &amp; User Manual</span>
+      <span>Feature 04 — Complete Explanation (A4 Sheet 2/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 5 — SHEET 1: VISUAL WALKTHROUGH                                 -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge">Feature 05 • Visual Guide</span>
+        <h1>Multi-View Attendance Monitoring &amp; Audit Trail</h1>
+        <p class="subtitle">Centralized attendance records and immutable correction history with reason tracking</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 9 of 12</div>
+    </header>
+
+    <div class="steps-stack">
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f5_step1_admin_attendance_records.png" alt="Admin Attendance Entries" />
+        </div>
+        <div class="step-info">
+          <div class="step-num">Step 1 • Base Screen</div>
+          <div class="step-title">Attendance Entries Registry</div>
+          <p class="step-desc">
+            On <code>/admin/attendance</code>, administrators inspect all 24 demo attendance entries across all classes, searchable by student name, ID, session code, or status (Present / Late / Absent).
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f5_step2_click_audit_tab.png" alt="Click Audit Trail Tab" />
+        </div>
+        <div class="step-info">
+          <div class="step-num action">Step 2 • Next Action</div>
+          <div class="step-title">Click "Audit Trail &amp; Corrections" Tab</div>
+          <p class="step-desc">
+            To verify any post-submission edits or late arrival adjustments, the administrator clicks the <strong>Audit Trail &amp; Corrections (2)</strong> tab (highlighted in red).
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f5_step3_audit_trail_view.png" alt="Audit Trail View" />
+        </div>
+        <div class="step-info">
+          <div class="step-num result">Step 3 • Target Feature</div>
+          <div class="step-title">Immutable Modification History</div>
+          <p class="step-desc">
+            Displays every attendance correction with <strong>Modified By</strong> (e.g. Dr. Rajesh Sharma), <strong>Previous Status</strong> (<code>ABSENT</code>), <strong>Updated Status</strong> (<code>LATE 15m</code>), mandatory <strong>Reason</strong>, and date.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Educational Management Portal • Demo Data Mode</span>
+      <span>Feature 05 — Visual Walkthrough (A4 Sheet 1/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 5 — SHEET 2: FULL EXPLANATION                                   -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge badge-doc">Feature 05 • Documentation</span>
+        <h1>Multi-View Attendance Monitoring &amp; Audit Trail</h1>
+        <p class="subtitle">Accountability, multi-dimensional teacher views, and immutable audit logging</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 10 of 12</div>
+    </header>
+
+    <div class="doc-body">
+      <div class="doc-section">
+        <h2>1. Feature Overview &amp; Purpose</h2>
+        <p>
+          Academic institutions require strict accountability around attendance records because exam eligibility depends on them. LiteraTrack prevents silent tampering by pairing multi-dimensional monitoring views with an <strong>immutable Audit Trail</strong>. Whenever a teacher or administrator modifies a previously submitted attendance entry, the original value cannot simply be overwritten—the system forces a documented reason and records a permanent before/after audit entry.
+        </p>
+      </div>
+
+      <div class="doc-section">
+        <h2>2. Monitoring Capabilities Across Roles</h2>
+        <ol>
+          <li><strong>Admin Attendance Center (<code>/admin/attendance</code>):</strong> Provides a global, searchable ledger of every attendance entry alongside the <strong>Audit Trail &amp; Corrections</strong> log showing who changed what, when, and why.</li>
+          <li><strong>Teacher Attendance Hub (<code>/teacher/attendance</code>):</strong> Offers 4 specialized views:
+            <ul>
+              <li><em>A. Individual Student:</em> Full cross-subject attendance history for any learner.</li>
+              <li><em>B. Subject-Wise Breakdown:</em> Student attendance filtered to a specific subject.</li>
+              <li><em>C. Class-Wise Roster:</em> Complete roll-call breakdown for a chosen class session.</li>
+              <li><em>D. Edit Attendance (Audited):</em> Allows changing status/late minutes with a mandatory reason field.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div class="two-col">
+        <div class="doc-section">
+          <h2>3. Audit Record Anatomy</h2>
+          <ul>
+            <li><strong>Previous vs. Updated Status:</strong> Preserves exact transition (e.g. <code>ABSENT &rarr; LATE (15 mins)</code>).</li>
+            <li><strong>Actor Attribution:</strong> Captures the educator's ID and full name.</li>
+            <li><strong>Mandatory Reason:</strong> Rejects edits submitted without an explanatory note.</li>
+          </ul>
+        </div>
+
+        <div class="doc-section">
+          <h2>4. Integrity Guarantees</h2>
+          <ul>
+            <li><strong>Append-Only Audit Table:</strong> Postgres RLS policies permit <code>INSERT</code> and <code>SELECT</code> on <code>attendance_audit_logs</code>, with no public <code>UPDATE</code> or <code>DELETE</code>.</li>
+            <li><strong>Real-Time Search:</strong> Instant client-side filtering by student, ID, session code, or status.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h2>5. Data &amp; Security Architecture</h2>
+        <div class="kv-grid">
+          <div class="kv-item"><strong>Database Tables:</strong> Reads joined records from <code>public.attendance</code> and chronological revisions from <code>public.attendance_audit_logs</code>.</div>
+          <div class="kv-item"><strong>Correction Workflow:</strong> <code>DataService.editAttendanceRecord()</code> updates the attendance row and writes an audit record in a single operation.</div>
+          <div class="kv-item"><strong>Read-Only for Students:</strong> Students have zero access to edit endpoints or audit modification controls.</div>
+          <div class="kv-item"><strong>Late Duration Precision:</strong> Tracks exact delay minutes (e.g. 10 mins, 15 mins) for punctuality reviews.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Technical &amp; User Manual</span>
+      <span>Feature 05 — Complete Explanation (A4 Sheet 2/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 6 — SHEET 1: VISUAL WALKTHROUGH                                 -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge">Feature 06 • Visual Guide</span>
+        <h1>Attendance Percentage Calculations &amp; Student Portal</h1>
+        <p class="subtitle">Transparent formula-driven attendance metrics, subject breakdown, and 75% eligibility</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 11 of 12</div>
+    </header>
+
+    <div class="steps-stack">
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f6_step1_student_dashboard.png" alt="Student Dashboard" />
+        </div>
+        <div class="step-info">
+          <div class="step-num">Step 1 • Base Screen</div>
+          <div class="step-title">Student Portal Home (Aarav Patel)</div>
+          <p class="step-desc">
+            Signing in as student <strong>Aarav Patel</strong> opens <code>/student</code>, showing overall attendance rate, conducted sessions, subject-by-subject progress bars, and 75% exam eligibility policy reminders.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f6_step2_student_click_attendance.png" alt="Click My Attendance" />
+        </div>
+        <div class="step-info">
+          <div class="step-num action">Step 2 • Next Action</div>
+          <div class="step-title">Click "My Attendance" in Sidebar</div>
+          <p class="step-desc">
+            To view the official percentage formula, subject breakdown, and individual class log, the student clicks <strong>My Attendance</strong> in the left sidebar (highlighted in red).
+          </p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-img-wrap">
+          <img src="screenshots/f6_step3_student_attendance_calc.png" alt="Student Attendance Calculation" />
+        </div>
+        <div class="step-info">
+          <div class="step-num result">Step 3 • Target Feature</div>
+          <div class="step-title">Formula Banner &amp; Subject Breakdown</div>
+          <p class="step-desc">
+            <code>/student/attendance</code> displays the official formula <code>(Present + Late) &divide; Conducted Classes &times; 100</code>, overall <strong>100% (Eligible for Exam)</strong>, 5 KPI cards, and per-subject percentages.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Educational Management Portal • Demo Data Mode</span>
+      <span>Feature 06 — Visual Walkthrough (A4 Sheet 1/2)</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURE 6 — SHEET 2: FULL EXPLANATION                                   -->
+  <!-- ======================================================================= -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <span class="badge badge-doc">Feature 06 • Documentation</span>
+        <h1>Attendance Percentage Calculations &amp; Student Portal</h1>
+        <p class="subtitle">Mathematical rules, denominator exclusions, subject breakdown, and read-only security</p>
+      </div>
+      <div class="brand-tag">LiteraTrack<br/>Page 12 of 12</div>
+    </header>
+
+    <div class="doc-body">
+      <div class="doc-section">
+        <h2>1. Feature Overview &amp; Purpose</h2>
+        <p>
+          The Student Portal (<code>/student</code>, <code>/student/attendance</code>, <code>/student/classes</code>, and <code>/student/profile</code>) gives learners complete, real-time visibility into their academic standing while enforcing strict read-only data integrity. Rather than hiding how attendance is graded, the portal prominently displays the institutional formula alongside live subject-wise percentages and examination eligibility status.
+        </p>
+      </div>
+
+      <div class="doc-section">
+        <h2>2. Official Attendance Calculation Formula</h2>
+        <div class="formula-box">
+          Attendance % = Math.round( (Present + Late) ÷ Conducted Classes × 100 )
+        </div>
+        <ul>
+          <li><strong>Numerator (<code>Present + Late</code>):</strong> Both on-time attendance (<code>present</code>) and delayed arrivals (<code>late</code>) count as attended sessions toward the student's percentage.</li>
+          <li><strong>Denominator (<code>Conducted Classes</code>):</strong> Only class sessions whose <code>attendance_status === "completed"</code> are included. Sessions that are <code>cancelled</code> or still <code>pending</code> attendance are automatically excluded so students are never penalized for unlogged classes.</li>
+          <li><strong>Exam Eligibility Threshold:</strong> Scores <code>&ge; 75%</code> display <em>Eligible for Exam</em>; scores below <code>75%</code> trigger an <em>Attention Needed (&lt;75%)</em> warning.</li>
+        </ul>
+      </div>
+
+      <div class="two-col">
+        <div class="doc-section">
+          <h2>3. Subject-Wise Breakdown</h2>
+          <ul>
+            <li><strong>Per-Course Metrics:</strong> Computes Classes Held, Present, Late, Absent, Total Attended, and Attendance % independently for each enrolled subject (e.g., Mathematics, Science, Social Science, English).</li>
+            <li><strong>Color-Coded Badges:</strong> Green pills for &ge;75%, amber/rose pills when attention is needed.</li>
+          </ul>
+        </div>
+
+        <div class="doc-section">
+          <h2>4. Session-Level Transparency</h2>
+          <ul>
+            <li><strong>Individual Session Log:</strong> Lists every recorded class with Date, Session Code, Subject, Status, Late Delay minutes, and exact Submission Timestamp.</li>
+            <li><strong>Self-Service Profile:</strong> Students can verify their registered guardian contact and enrolled subjects under <code>/student/profile</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="doc-section">
+        <h2>5. Data &amp; Security Architecture</h2>
+        <div class="kv-grid">
+          <div class="kv-item"><strong>Calculation Engine:</strong> Powered by <code>DataService.calculateStudentAttendance(studentId, demoMode)</code> for consistent numbers across Admin, Teacher, and Student views.</div>
+          <div class="kv-item"><strong>Row-Level Isolation:</strong> Students can only read their own <code>students</code> and <code>attendance</code> rows (<code>profile_id = auth.uid()</code>).</div>
+          <div class="kv-item"><strong>Immutable Student View:</strong> Students cannot create classes, mark attendance, or alter registration details directly.</div>
+          <div class="kv-item"><strong>Consistent Demo Data:</strong> In Demo Mode, Aarav Patel (<code>STU-2026-0001</code>) displays 4 conducted classes, 4 present, and 100% overall rate.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-footer">
+      <span>LiteraTrack Technical &amp; User Manual</span>
+      <span>Feature 06 — Complete Explanation (A4 Sheet 2/2)</span>
+    </footer>
+  </section>
+</body>
+</html>
