@@ -31,8 +31,44 @@ const STORAGE_KEYS = {
 };
 
 export class DataService {
+  private static supabaseDownUntil = 0;
+
   private static isBrowser(): boolean {
     return typeof window !== "undefined";
+  }
+
+  private static async trySupabase<T>(
+    fn: (supabase: ReturnType<typeof createClient>) => PromiseLike<{ data: T | null; error: any }>,
+    timeoutMs = 2000
+  ): Promise<T | null> {
+    if (Date.now() < this.supabaseDownUntil) {
+      return null;
+    }
+    try {
+      const supabase = createClient();
+      const result = await Promise.race([
+        Promise.resolve(fn(supabase)),
+        new Promise<{ data: null; error: { message: string } }>((resolve) =>
+          setTimeout(() => resolve({ data: null, error: { message: "Network timeout" } }), timeoutMs)
+        ),
+      ]);
+      if (result.error) {
+        const msg = String(result.error.message || "").toLowerCase();
+        if (
+          msg.includes("fetch") ||
+          msg.includes("network") ||
+          msg.includes("timeout") ||
+          msg.includes("name_not_resolved")
+        ) {
+          this.supabaseDownUntil = Date.now() + 30_000;
+        }
+        return null;
+      }
+      return result.data;
+    } catch {
+      this.supabaseDownUntil = Date.now() + 30_000;
+      return null;
+    }
   }
 
   // --- DEMO MODE TOGGLE ---
@@ -68,14 +104,11 @@ export class DataService {
 
   // --- SUBJECTS ---
   static async getSubjects(): Promise<Subject[]> {
-    const supabase = createClient();
-    try {
-      const { data, error } = await supabase.from("subjects").select("*").order("name");
-      if (!error && data && data.length > 0) {
-        return data as Subject[];
-      }
-    } catch {
-      // Fallback
+    const data = await this.trySupabase((supabase) =>
+      supabase.from("subjects").select("*").order("name")
+    );
+    if (data && data.length > 0) {
+      return data as Subject[];
     }
     return DEMO_SUBJECTS;
   }
@@ -83,9 +116,7 @@ export class DataService {
   // --- STUDENTS ---
   static async getStudents(includeDemo?: boolean): Promise<Student[]> {
     const isDemo = includeDemo ?? this.getDemoMode();
-    const supabase = createClient();
-
-    try {
+    const data = await this.trySupabase((supabase) => {
       let query = supabase.from("students").select(`
         *,
         student_subjects (
@@ -95,15 +126,13 @@ export class DataService {
       if (!isDemo) {
         query = query.eq("is_demo", false);
       }
-      const { data, error } = await query;
-      if (!error && data && data.length > 0) {
-        return data.map((s: any) => ({
-          ...s,
-          subjects: s.student_subjects?.map((ss: any) => ss.subject).filter(Boolean) || [],
-        }));
-      }
-    } catch {
-      // Supabase table not created yet or query error
+      return query;
+    });
+    if (data && data.length > 0) {
+      return data.map((s: any) => ({
+        ...s,
+        subjects: s.student_subjects?.map((ss: any) => ss.subject).filter(Boolean) || [],
+      }));
     }
 
     // Local / Demo Store fallback
@@ -232,9 +261,7 @@ export class DataService {
   // --- TEACHERS ---
   static async getTeachers(includeDemo?: boolean): Promise<Teacher[]> {
     const isDemo = includeDemo ?? this.getDemoMode();
-    const supabase = createClient();
-
-    try {
+    const data = await this.trySupabase((supabase) => {
       let query = supabase.from("teachers").select(`
         *,
         teacher_subjects (
@@ -244,15 +271,13 @@ export class DataService {
       if (!isDemo) {
         query = query.eq("is_demo", false);
       }
-      const { data, error } = await query;
-      if (!error && data && data.length > 0) {
-        return data.map((t: any) => ({
-          ...t,
-          subjects: t.teacher_subjects?.map((ts: any) => ts.subject).filter(Boolean) || [],
-        }));
-      }
-    } catch {
-      // Fallback
+      return query;
+    });
+    if (data && data.length > 0) {
+      return data.map((t: any) => ({
+        ...t,
+        subjects: t.teacher_subjects?.map((ts: any) => ts.subject).filter(Boolean) || [],
+      }));
     }
 
     let customList: Teacher[] = [];
@@ -368,9 +393,7 @@ export class DataService {
   // --- CLASSES ---
   static async getClassSessions(includeDemo?: boolean): Promise<ClassSession[]> {
     const isDemo = includeDemo ?? this.getDemoMode();
-    const supabase = createClient();
-
-    try {
+    const data = await this.trySupabase((supabase) => {
       let query = supabase.from("class_sessions").select(`
         *,
         teacher:teachers (*),
@@ -380,12 +403,10 @@ export class DataService {
       if (!isDemo) {
         query = query.eq("is_demo", false);
       }
-      const { data, error } = await query;
-      if (!error && data && data.length > 0) {
-        return data as ClassSession[];
-      }
-    } catch {
-      // Fallback
+      return query;
+    });
+    if (data && data.length > 0) {
+      return data as ClassSession[];
     }
 
     let customList: ClassSession[] = [];
@@ -495,9 +516,7 @@ export class DataService {
   // --- ATTENDANCE ---
   static async getAttendanceRecords(includeDemo?: boolean): Promise<Attendance[]> {
     const isDemo = includeDemo ?? this.getDemoMode();
-    const supabase = createClient();
-
-    try {
+    const data = await this.trySupabase((supabase) => {
       let query = supabase.from("attendance").select(`
         *,
         student:students (*),
@@ -507,12 +526,10 @@ export class DataService {
       if (!isDemo) {
         query = query.eq("is_demo", false);
       }
-      const { data, error } = await query;
-      if (!error && data && data.length > 0) {
-        return data as Attendance[];
-      }
-    } catch {
-      // Fallback
+      return query;
+    });
+    if (data && data.length > 0) {
+      return data as Attendance[];
     }
 
     let customList: Attendance[] = [];
@@ -712,19 +729,15 @@ export class DataService {
 
   static async getAuditLogs(includeDemo?: boolean): Promise<AttendanceAuditLog[]> {
     const isDemo = includeDemo ?? this.getDemoMode();
-    const supabase = createClient();
-
-    try {
+    const data = await this.trySupabase((supabase) => {
       let query = supabase.from("attendance_audit_logs").select("*").order("changed_at", { ascending: false });
       if (!isDemo) {
         query = query.eq("is_demo", false);
       }
-      const { data, error } = await query;
-      if (!error && data && data.length > 0) {
-        return data as AttendanceAuditLog[];
-      }
-    } catch {
-      // Fallback
+      return query;
+    });
+    if (data && data.length > 0) {
+      return data as AttendanceAuditLog[];
     }
 
     let customLogs: AttendanceAuditLog[] = [];
