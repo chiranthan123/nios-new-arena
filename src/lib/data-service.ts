@@ -9,6 +9,7 @@ import {
   SystemActivityLog,
   DashboardStats,
   AttendanceStatus,
+  SharedFile,
 } from "./types/database";
 import {
   DEMO_STUDENTS,
@@ -28,7 +29,77 @@ const STORAGE_KEYS = {
   CUSTOM_ATTENDANCE: "literatrack_custom_attendance",
   CUSTOM_AUDIT_LOGS: "literatrack_custom_audit_logs",
   CUSTOM_ACTIVITIES: "literatrack_custom_activities",
+  CUSTOM_SHARED_FILES: "literatrack_custom_shared_files",
 };
+
+const DEMO_SHARED_FILES: SharedFile[] = [
+  {
+    id: "file-demo-1",
+    title: "Quadratic Equations — Practice Worksheet",
+    description: "Factorisation and quadratic formula exercises with worked solutions.",
+    file_name: "Quadratic_Equations_Worksheet.txt",
+    file_type: "text/plain",
+    file_size: 4096,
+    file_url:
+      "data:text/plain;charset=utf-8," +
+      encodeURIComponent(
+        "LiteraTrack Study Notes\nSubject: Mathematics (Class 10) [NIOS-211]\n\n1. Solve: x^2 - 5x + 6 = 0\n2. Solve: 2x^2 + 3x - 2 = 0\n3. Find discriminant of: x^2 + 4x + 5 = 0\n"
+      ),
+    storage_path: null,
+    education_levels: ["Secondary (Class 10)"],
+    subject_ids: ["sub-101"],
+    subject_codes: ["NIOS-211"],
+    subject_names: ["Mathematics (Class 10)"],
+    uploaded_by_teacher_id: "tch-1",
+    uploaded_by_name: "Dr. Rajesh Sharma",
+    is_demo: true,
+    created_at: "2026-11-10T10:30:00Z",
+  },
+  {
+    id: "file-demo-2",
+    title: "Acids, Bases & Salts — Quick Revision",
+    description: "Key reactions, pH scale summary, and lab viva questions.",
+    file_name: "Acids_Bases_Salts_Notes.txt",
+    file_type: "text/plain",
+    file_size: 3584,
+    file_url:
+      "data:text/plain;charset=utf-8," +
+      encodeURIComponent(
+        "LiteraTrack Study Notes\nSubject: Science and Technology [NIOS-212]\n\n- Acid + Base -> Salt + Water (Neutralization)\n- pH < 7: Acidic | pH = 7: Neutral | pH > 7: Basic\n"
+      ),
+    storage_path: null,
+    education_levels: ["Secondary (Class 10)"],
+    subject_ids: ["sub-102"],
+    subject_codes: ["NIOS-212"],
+    subject_names: ["Science and Technology"],
+    uploaded_by_teacher_id: "tch-2",
+    uploaded_by_name: "Mrs. Sunita Verma",
+    is_demo: true,
+    created_at: "2026-11-11T12:00:00Z",
+  },
+  {
+    id: "file-demo-3",
+    title: "Definite Integrals — Formula Sheet",
+    description: "Standard integral properties and limit evaluation shortcuts.",
+    file_name: "Definite_Integrals_Formulas.txt",
+    file_type: "text/plain",
+    file_size: 5120,
+    file_url:
+      "data:text/plain;charset=utf-8," +
+      encodeURIComponent(
+        "LiteraTrack Study Notes\nSubject: Mathematics (Class 12) [NIOS-311]\n\nFundamental Theorem of Calculus:\nintegral_a^b f(x) dx = F(b) - F(a)\n"
+      ),
+    storage_path: null,
+    education_levels: ["Senior Secondary (Class 12)"],
+    subject_ids: ["sub-201"],
+    subject_codes: ["NIOS-311"],
+    subject_names: ["Mathematics (Class 12)"],
+    uploaded_by_teacher_id: "tch-1",
+    uploaded_by_name: "Dr. Rajesh Sharma",
+    is_demo: true,
+    created_at: "2026-11-12T15:00:00Z",
+  },
+];
 
 export class DataService {
   private static supabaseDownUntil = 0;
@@ -41,6 +112,10 @@ export class DataService {
     fn: (supabase: ReturnType<typeof createClient>) => PromiseLike<{ data: T | null; error: any }>,
     timeoutMs = 2000
   ): Promise<T | null> {
+    const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!configuredUrl || configuredUrl.includes("placeholder.supabase.co")) {
+      return null;
+    }
     if (Date.now() < this.supabaseDownUntil) {
       return null;
     }
@@ -936,6 +1011,213 @@ export class DataService {
             item.id === recordId ? { ...item, profile_id: null } : item
           );
           localStorage.setItem(key, JSON.stringify(updated));
+        } catch {}
+      }
+    }
+    return true;
+  }
+
+  // --- SHARED FILES / STUDY NOTES ---
+  static async getSharedFiles(includeDemo?: boolean): Promise<SharedFile[]> {
+    const isDemo = includeDemo ?? this.getDemoMode();
+    const data = await this.trySupabase((supabase) => {
+      let query = supabase
+        .from("shared_files")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!isDemo) {
+        query = query.eq("is_demo", false);
+      }
+      return query;
+    });
+    if (data && data.length > 0) {
+      return data as SharedFile[];
+    }
+
+    let customList: SharedFile[] = [];
+    if (this.isBrowser()) {
+      const stored = localStorage.getItem(STORAGE_KEYS.CUSTOM_SHARED_FILES);
+      if (stored) {
+        try {
+          customList = JSON.parse(stored);
+        } catch {}
+      }
+    }
+
+    const demoRecords = isDemo ? DEMO_SHARED_FILES : [];
+    const filteredCustom = customList.filter((f) => (isDemo ? true : !f.is_demo));
+    return [...filteredCustom, ...demoRecords].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }
+
+  static async getSharedFilesForStudent(
+    student: Student,
+    includeDemo?: boolean
+  ): Promise<SharedFile[]> {
+    const allFiles = await this.getSharedFiles(includeDemo);
+    const enrolledIds = new Set((student.subjects || []).map((s) => s.id));
+    const enrolledCodes = new Set((student.subjects || []).map((s) => s.code));
+
+    return allFiles.filter((file) => {
+      const matchesCourse =
+        file.education_levels.length === 0 ||
+        file.education_levels.includes(student.education_level);
+      const matchesSubject =
+        file.subject_ids.some((id) => enrolledIds.has(id)) ||
+        file.subject_codes.some((code) => enrolledCodes.has(code));
+      return matchesCourse && matchesSubject;
+    });
+  }
+
+  static async uploadSharedFile(input: {
+    title: string;
+    description?: string;
+    file: File;
+    educationLevels: string[];
+    subjects: Subject[];
+    teacherId?: string | null;
+    teacherName: string;
+    isDemo?: boolean;
+  }): Promise<{ file: SharedFile; savedToSupabase: boolean; warning?: string }> {
+    const isDemo = input.isDemo ?? this.getDemoMode();
+    const safeName = input.file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const storagePath = `${Date.now()}_${safeName}`;
+    const mimeType = input.file.type || "application/octet-stream";
+
+    let fileUrl = "";
+    let uploadedStoragePath: string | null = null;
+    let savedToSupabase = false;
+    let warning: string | undefined;
+
+    const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (configuredUrl && !configuredUrl.includes("placeholder.supabase.co")) {
+      const supabase = createClient();
+      try {
+        const { error: uploadError } = await supabase.storage
+          .from("study-notes")
+          .upload(storagePath, input.file, {
+            contentType: mimeType,
+            upsert: false,
+          });
+
+        if (!uploadError) {
+          const { data: pubData } = supabase.storage
+            .from("study-notes")
+            .getPublicUrl(storagePath);
+          fileUrl = pubData.publicUrl;
+          uploadedStoragePath = storagePath;
+
+          const { data: inserted, error: dbError } = await supabase
+            .from("shared_files")
+            .insert({
+              title: input.title,
+              description: input.description || null,
+              file_name: input.file.name,
+              file_type: mimeType,
+              file_size: input.file.size,
+              file_url: fileUrl,
+              storage_path: uploadedStoragePath,
+              education_levels: input.educationLevels,
+              subject_ids: input.subjects.map((s) => s.id),
+              subject_codes: input.subjects.map((s) => s.code),
+              subject_names: input.subjects.map((s) => s.name),
+              uploaded_by_teacher_id: input.teacherId || null,
+              uploaded_by_name: input.teacherName,
+              is_demo: isDemo,
+            })
+            .select()
+            .single();
+
+          if (!dbError && inserted) {
+            savedToSupabase = true;
+            return { file: inserted as SharedFile, savedToSupabase: true };
+          } else {
+            warning = dbError?.message || "Saved to Storage, but table insert failed — saved locally.";
+          }
+        } else {
+          warning = uploadError.message;
+        }
+      } catch (err: any) {
+        warning = err?.message || "Could not reach Supabase Storage — saved locally.";
+      }
+    }
+
+    // Fallback to localStorage (read Data URL for files <= 3 MB)
+    if (!fileUrl && this.isBrowser()) {
+      if (input.file.size <= 3 * 1024 * 1024) {
+        fileUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(input.file);
+        });
+      } else {
+        fileUrl = URL.createObjectURL(input.file);
+        warning =
+          (warning ? `${warning} ` : "") +
+          "File exceeds 3 MB local fallback limit — connect Supabase Storage bucket 'study-notes' for permanent storage.";
+      }
+    }
+
+    const localRecord: SharedFile = {
+      id: `file-${Date.now()}`,
+      title: input.title,
+      description: input.description || null,
+      file_name: input.file.name,
+      file_type: mimeType,
+      file_size: input.file.size,
+      file_url: fileUrl,
+      storage_path: uploadedStoragePath,
+      education_levels: input.educationLevels,
+      subject_ids: input.subjects.map((s) => s.id),
+      subject_codes: input.subjects.map((s) => s.code),
+      subject_names: input.subjects.map((s) => s.name),
+      uploaded_by_teacher_id: input.teacherId || null,
+      uploaded_by_name: input.teacherName,
+      is_demo: isDemo,
+      created_at: new Date().toISOString(),
+    };
+
+    if (this.isBrowser()) {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEYS.CUSTOM_SHARED_FILES);
+        const list: SharedFile[] = stored ? JSON.parse(stored) : [];
+        list.unshift(localRecord);
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_SHARED_FILES, JSON.stringify(list));
+      } catch {
+        warning = "Browser storage is full — connect Supabase Storage for large files.";
+      }
+      this.logActivity(input.teacherName, "FILE_SHARED", "SharedFile", localRecord.id, {
+        title: localRecord.title,
+        fileName: localRecord.file_name,
+      });
+    }
+
+    return { file: localRecord, savedToSupabase, warning };
+  }
+
+  static async deleteSharedFile(file: SharedFile): Promise<boolean> {
+    const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (configuredUrl && !configuredUrl.includes("placeholder.supabase.co")) {
+      const supabase = createClient();
+      try {
+        if (file.storage_path) {
+          await supabase.storage.from("study-notes").remove([file.storage_path]);
+        }
+        await supabase.from("shared_files").delete().eq("id", file.id);
+      } catch {
+        // ignore fallback
+      }
+    }
+
+    if (this.isBrowser()) {
+      const stored = localStorage.getItem(STORAGE_KEYS.CUSTOM_SHARED_FILES);
+      if (stored) {
+        try {
+          const list: SharedFile[] = JSON.parse(stored);
+          const next = list.filter((item) => item.id !== file.id);
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_SHARED_FILES, JSON.stringify(next));
         } catch {}
       }
     }

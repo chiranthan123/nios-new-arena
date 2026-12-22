@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { DevToolbar } from "@/components/layout/DevToolbar";
+import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import {
   GraduationCap,
   Lock,
@@ -479,7 +480,8 @@ export default function LoginPage() {
         </div>
 
         {/* Security footnote */}
-        <div className="mt-6 text-center">
+        <div className="mt-6 flex flex-col items-center gap-3">
+          <InstallAppButton variant="login" />
           <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
             Protected with role-based access control

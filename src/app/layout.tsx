@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { OfflineManager } from "@/components/pwa/OfflineManager";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
   title: "LiteraTrack - Educational Management & Attendance Tracking",
   description:
     "Educational management and academic progress tracking application for learning centres supporting NIOS learners.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
@@ -37,7 +39,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <OfflineManager />
+        </AuthProvider>
       </body>
     </html>
   );

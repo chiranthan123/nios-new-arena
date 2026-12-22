@@ -300,7 +300,7 @@ CREATE POLICY "Allow authenticated read demo_settings" ON public.demo_settings F
               Connected Supabase Project
             </div>
             <div className="font-mono text-sm font-bold text-purple-700">
-              https://rlotxrtdbqtnbglbmyea.supabase.co
+              {process.env.NEXT_PUBLIC_SUPABASE_URL || "Not configured — set NEXT_PUBLIC_SUPABASE_URL in .env.local"}
             </div>
             <p className="text-xs text-slate-500 mt-1">
               Row Level Security enabled • Normalized tables with relational constraints

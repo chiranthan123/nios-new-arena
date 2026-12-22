@@ -149,6 +149,25 @@ export interface SystemActivityLog {
   created_at: string;
 }
 
+export interface SharedFile {
+  id: string;
+  title: string;
+  description?: string | null;
+  file_name: string;
+  file_type: string;
+  file_size: number;
+  file_url: string;
+  storage_path?: string | null;
+  education_levels: string[];
+  subject_ids: string[];
+  subject_codes: string[];
+  subject_names: string[];
+  uploaded_by_teacher_id?: string | null;
+  uploaded_by_name: string;
+  is_demo: boolean;
+  created_at: string;
+}
+
 export interface DashboardStats {
   totalStudents: number;
   activeStudents: number;

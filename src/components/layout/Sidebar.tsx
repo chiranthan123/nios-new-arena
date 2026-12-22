@@ -14,6 +14,7 @@ import {
   Sliders,
   PlusCircle,
   FileText,
+  FolderOpen,
   User,
   LogOut,
   X,
@@ -46,6 +47,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     { label: "My Classes", href: "/teacher/classes", icon: CalendarDays },
     { label: "Log Attendance", href: "/teacher/attendance/log", icon: CheckCircle2 },
     { label: "Attendance Hub", href: "/teacher/attendance", icon: FileText },
+    { label: "Shared Notes", href: "/teacher/notes", icon: FolderOpen },
     { label: "My Students", href: "/teacher/students", icon: Users },
   ];
 
@@ -53,6 +55,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     { label: "Dashboard", href: "/student", icon: LayoutDashboard },
     { label: "My Classes", href: "/student/classes", icon: CalendarDays },
     { label: "My Attendance", href: "/student/attendance", icon: CheckCircle2 },
+    { label: "Notes & Files", href: "/student/notes", icon: FolderOpen },
     { label: "My Profile", href: "/student/profile", icon: User },
   ];
 
